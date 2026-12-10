@@ -7,7 +7,7 @@ live NetOpenX support or identical feature coverage in every runtime.
 
 | Runtime | Health / stock | Card / price | Five dealer reads | Profile and credit preview | Submit / reconcile |
 |---|---|---|---|---|---|
-| [Standalone PHP](../../sdk/php/examples/standalone) | Gateway | Gateway | PHP CLI | PHP CLI | SQLite simulator |
+| [PHP](../../sdk/php/examples/standalone) | Gateway | Gateway | PHP CLI | PHP CLI | SQLite simulator |
 | [Laravel](../../sdk/laravel/test-app) | Gateway | Gateway | Artisan | Artisan | SQLite simulator |
 | [Node.js: JavaScript and TypeScript](../../sdk/node/README.md) | Gateway | Gateway | SDK + [dashboard](../../sdk/node/examples/dealer-panel/README.en.md) | SDK + separate risk demo in dashboard | [Separate order lab](../../sdk/node/examples/order-lab/README.en.md) |
 | [Go](../../sdk/go/README.md) | Gateway | Gateway | SDK + example CLI | — | — |

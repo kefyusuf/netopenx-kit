@@ -7,7 +7,7 @@ Netsis desteği veya her dilde aynı özellik seti anlamına gelmez.
 
 | Çalıştırma yolu | Sağlık / stok | Kart / fiyat | Beş bayi okuması | Profil ve limit ön kontrolü | Sipariş / mutabakat |
 |---|---|---|---|---|---|
-| [Düz PHP](../../sdk/php/examples/standalone) | Gateway | Gateway | PHP CLI | PHP CLI | SQLite simülatörü |
+| [PHP](../../sdk/php/examples/standalone) | Gateway | Gateway | PHP CLI | PHP CLI | SQLite simülatörü |
 | [Laravel](../../sdk/laravel/test-app) | Gateway | Gateway | Artisan | Artisan | SQLite simülatörü |
 | [Node.js: JavaScript ve TypeScript](../../sdk/node/README.tr.md) | Gateway | Gateway | SDK + [panel](../../sdk/node/examples/dealer-panel/README.md) | SDK + panelde ayrı risk demosu | [Ayrı sipariş simülatörü](../../sdk/node/examples/order-lab/README.md) |
 | [Go](../../sdk/go/README.md) | Gateway | Gateway | SDK + örnek CLI | — | — |

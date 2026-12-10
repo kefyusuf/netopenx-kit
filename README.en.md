@@ -23,7 +23,7 @@ Open [http://127.0.0.1:8780](http://127.0.0.1:8780). The demo shows sample wareh
 | SDK | Synthetic demo coverage |
 | --- | --- |
 | [Node.js · JavaScript and TypeScript](sdk/node/README.md) | Catalog, stock, pricing, five dealer reads and separate profile/credit and order demos |
-| [Plain PHP](sdk/php/README.md) · [Laravel](sdk/laravel/README.md) | Catalog, stock, pricing, dealer reads, profile/credit preview and order simulation |
+| [PHP](sdk/php/README.md) · [Laravel](sdk/laravel/README.md) | Catalog, stock, pricing, dealer reads, profile/credit preview and order simulation |
 | [Go](sdk/go/README.md) | Catalog, stock, pricing and five dealer reads |
 | [Ruby](sdk/ruby/README.md) · [Rust](sdk/rust/README.md) | Health and warehouse stock |
 
