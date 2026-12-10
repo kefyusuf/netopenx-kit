@@ -7,4 +7,8 @@ return [
     'demo_subject' => env('NETOPENX_DEMO_SUBJECT', ''),
     'order_ledger' => env('NETOPENX_ORDER_LEDGER', ''),
     'mock_token' => env('NETOPENX_MOCK_TOKEN', 'local-read-demo'),
+    'gateway_url' => env('NETOPENX_GATEWAY_URL', ''),
+    'gateway_token' => env('NETOPENX_GATEWAY_TOKEN', ''),
+    'order_lab_url' => env('NETOPENX_ORDER_LAB_URL', ''),
+    'order_lab_token' => env('NETOPENX_ORDER_LAB_TOKEN', ''),
 ];

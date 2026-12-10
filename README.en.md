@@ -2,13 +2,13 @@
 
 [Türkçe](README.md) · [![Synthetic acceptance](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml/badge.svg?branch=main)](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) · [MIT](LICENSE)
 
-A multi-language local demo for learning Logo Netsis integration workflows: catalog, warehouse stock, dealer pricing, dealer dashboard and order transfer.
+A local reference project for teams building integrations with Logo Netsis. Try the same dealer portal, stock, pricing, account and order workflows in your language without ERP access or customer data.
 
-**v0.2.0-alpha.1 · Synthetic data.** Runs against the local simulator only. Real Netsis authentication, field mapping and live reads or writes are not implemented. This is not an official Logo Yazılım package.
+**Alpha · Synthetic ERP.** Real Netsis authentication, field mapping and production reads or writes are not supported. This is not an official Logo Yazılım product. [Track real REST verification (#10)](https://github.com/kefyusuf/netopenx-kit/issues/10).
 
-## Run the dealer dashboard with Docker
+## Quickstart
 
-Requires Git, Docker Engine 28+ and the Compose plugin. No PHP or Node.js installation is needed on the host.
+Run the dashboard with Git, Docker Engine 28+ and Compose:
 
 ~~~sh
 git clone https://github.com/kefyusuf/netopenx-kit.git
@@ -16,21 +16,33 @@ cd netopenx-kit
 docker compose up --build
 ~~~
 
-Open [http://127.0.0.1:8780](http://127.0.0.1:8780). The demo shows sample warehouse stock, unit prices for two quantities and a pending dealer order. The panel is read-only; order writes and the optional credit preview are disabled. To stop it, run `docker compose down` from the same directory in another terminal.
+Open [localhost:8780](http://127.0.0.1:8780) to see two price tiers for the same product, a pending order, and the dealer ledger. The dashboard is read-only; the write simulator runs separately. Stop with `docker compose down`.
 
-## Try an SDK without Docker
+## Try your SDK
 
-| SDK | Synthetic demo coverage |
-| --- | --- |
-| [Node.js · JavaScript and TypeScript](sdk/node/README.md) | Catalog, stock, pricing, five dealer reads and separate profile/credit and order demos |
-| [PHP](sdk/php/README.md) · [Laravel](sdk/laravel/README.md) | Catalog, stock, pricing, dealer reads, profile/credit preview and order simulation |
-| [Go](sdk/go/README.md) | Catalog, stock, pricing and five dealer reads |
-| [Ruby](sdk/ruby/README.md) · [Rust](sdk/rust/README.md) | Health and warehouse stock |
+Each row runs a working example. Start from the repository root. The shared fixture uses Python 3.12 and PHP 8.4 CLI (cURL, PDO SQLite, mbstring). See the respective guide for Composer setup and each language’s prerequisites.
 
-[Demo coverage and acceptance tests](docs/en/demo-acceptance.md) · [Synthetic order transfer and reconciliation](sdk/node/examples/order-lab/README.en.md)
+| SDK | Run the same scenarios | Guide |
+| --- | --- | --- |
+| PHP | `python sdk/conformance/demo_parity.py php` | [PHP CLI](sdk/php/README.md) |
+| Laravel | `python sdk/conformance/demo_parity.py laravel` | [Artisan](sdk/laravel/README.md) |
+| Node.js, JavaScript / TypeScript | `python sdk/conformance/demo_parity.py node-js node-ts` | [Node.js](sdk/node/README.md) |
+| Go | `python sdk/conformance/demo_parity.py go` | [Go](sdk/go/README.md) |
+| Ruby | `python sdk/conformance/demo_parity.py ruby` | [Ruby](sdk/ruby/README.md) |
+| Rust | `python sdk/conformance/demo_parity.py rust` | [Rust](sdk/rust/README.md) |
 
-Each SDK has its own `examples/` and `tests/` directories. Shared HTTP behavior tests live under `sdk/conformance/`. PHP and Laravel are separate Composer packages; the examples install from this repository.
+Add `--show-results` to print the synthetic JSON responses.
 
-## Verification
+Shared flow: product card, warehouse stock and tier pricing → dealer orders, pending approval, statement, future-due open documents and top products → dealer profile and credit preview → order submission, replay and lost-response reconciliation. For example, a denied order creates no document and a lost response is resolved without a second write.
 
-[GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) runs SDK acceptance and Docker dashboard tests with synthetic data. Real Netsis compatibility is tracked in the [isolated test-company verification issue](https://github.com/kefyusuf/netopenx-kit/issues/10).
+## Architecture and verification
+
+- [HTTP contracts](contracts/v1/) define the shared data formats. Each SDK owns [its examples and tests](sdk/).
+- The [architecture guide](docs/en/gateway-contract.md) explains the read gateway and the separate disposable write lab.
+- The [demo and acceptance guide](docs/en/demo-acceptance.md) documents clean-source setup. [GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) verifies these scenarios and the Docker dashboard.
+
+## Contributing and license
+
+[Contribution guide](CONTRIBUTING.md#english) · [Report a bug](https://github.com/kefyusuf/netopenx-kit/issues) · [MIT license](LICENSE)
+
+Include the command, SDK and runtime version, expected result, and observed result. Do not share customer data, ERP addresses, or credentials.

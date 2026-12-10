@@ -1,4 +1,5 @@
-// Package gateway reads the local synthetic NetOpenX gateway.
+// Package gateway reads the local synthetic NetOpenX gateway and offers a
+// separate local OrderLabClient for simulated order submission and reconciliation.
 // It does not implement the vendor REST protocol or support remote hosts.
 package gateway
 
@@ -56,6 +57,7 @@ type Client struct {
 	http    *http.Client
 }
 
+// New creates a client for read-only synthetic gateway endpoints.
 func New(baseURL, token string) (*Client, error) {
 	m := basePattern.FindStringSubmatch(baseURL)
 	if m == nil || !tokenPattern.MatchString(token) {
@@ -110,55 +112,91 @@ func (c *Client) Stock(ctx context.Context, sku, warehouse string) (Stock, error
 }
 
 func (c *Client) get(ctx context.Context, path string, protected bool, dest any, expectedFields ...string) error {
-	invalid := &Error{Code: "invalid_response"}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+path, nil)
+	res, err := c.request(ctx, http.MethodGet, path, protected, nil, maxBodyBytes, gatewayErrors)
 	if err != nil {
-		return &Error{Code: "invalid_input"}
+		return err
+	}
+	return res.decode(dest, expectedFields...)
+}
+
+var gatewayErrors = map[int]string{
+	400: "invalid_input", 401: "unauthenticated", 404: "not_found", 503: "upstream_unavailable",
+}
+
+type jsonResponse struct {
+	raw   []byte
+	shape map[string]json.RawMessage
+}
+
+func (c *Client) request(ctx context.Context, method, path string, protected bool, body []byte, limit int64, codes map[int]string) (jsonResponse, error) {
+	invalid := &Error{Code: "invalid_response"}
+	var content io.Reader
+	if body != nil {
+		content = bytes.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, content)
+	if err != nil {
+		return jsonResponse{}, &Error{Code: "invalid_input"}
 	}
 	req.Header.Set("Accept", "application/json")
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+		req.GetBody = nil // Never make an order POST replayable by the transport.
+	}
 	if protected && c.token != "" {
 		req.Header.Set("Authorization", "Bearer "+c.token)
 	}
 	res, err := c.http.Do(req)
 	if err != nil {
-		return &Error{Code: "unreachable"}
+		return jsonResponse{}, &Error{Code: "unreachable"}
 	}
 	defer res.Body.Close()
 	media, _, err := mime.ParseMediaType(res.Header.Get("Content-Type"))
 	if err != nil || media != "application/json" {
-		return invalid
+		return jsonResponse{}, invalid
 	}
-	raw, err := io.ReadAll(io.LimitReader(res.Body, maxBodyBytes+1))
+	raw, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
 	if err != nil {
-		return &Error{Code: "unreachable"}
+		return jsonResponse{}, &Error{Code: "unreachable"}
 	}
-	if len(raw) > maxBodyBytes || !utf8.Valid(raw) {
-		return invalid
+	if int64(len(raw)) > limit || !utf8.Valid(raw) {
+		return jsonResponse{}, invalid
 	}
 	var shape map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &shape); err != nil || shape == nil {
-		return invalid
+		return jsonResponse{}, invalid
 	}
 	if res.StatusCode != http.StatusOK {
 		var code string
-		want := map[int]string{400: "invalid_input", 401: "unauthenticated", 404: "not_found", 503: "upstream_unavailable"}[res.StatusCode]
+		want := codes[res.StatusCode]
 		if want == "" || len(shape) != 1 || json.Unmarshal(shape["code"], &code) != nil || code != want {
-			return invalid
+			return jsonResponse{}, invalid
 		}
-		return &Error{Code: code}
+		return jsonResponse{}, &Error{Code: code}
 	}
-	if len(shape) != len(expectedFields) {
-		return invalid
+	return jsonResponse{raw: raw, shape: shape}, nil
+}
+
+func (r jsonResponse) hasFields(expectedFields ...string) bool {
+	if len(r.shape) != len(expectedFields) {
+		return false
 	}
 	for _, key := range expectedFields {
-		if value, ok := shape[key]; !ok || (key != "barcode" && string(value) == "null") {
-			return invalid
+		if value, ok := r.shape[key]; !ok || (key != "barcode" && string(value) == "null") {
+			return false
 		}
 	}
-	decoder := json.NewDecoder(bytes.NewReader(raw))
+	return true
+}
+
+func (r jsonResponse) decode(dest any, expectedFields ...string) error {
+	if !r.hasFields(expectedFields...) {
+		return &Error{Code: "invalid_response"}
+	}
+	decoder := json.NewDecoder(bytes.NewReader(r.raw))
 	decoder.DisallowUnknownFields()
 	if decoder.Decode(dest) != nil {
-		return invalid
+		return &Error{Code: "invalid_response"}
 	}
 	return nil
 }

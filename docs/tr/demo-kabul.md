@@ -1,31 +1,43 @@
-# Sentetik demo: kapsam ve kabul
+# Sentetik demo: senaryolar ve kabul
 
 [English](../en/demo-acceptance.md)
 
-Her satır bu depodaki çalıştırılabilir **sentetik örneği** gösterir. Canlı
-Netsis desteği veya her dilde aynı özellik seti anlamına gelmez.
+PHP, Laravel, JavaScript, TypeScript, Go, Ruby ve Rust örnekleri aynı
+senaryoları kendi istemci kodlarıyla çalıştırır. Ortak olan veri, HTTP
+sözleşmesi ve beklenen sonuçtur. Arayüz, tipler ve hata yönetimi dile özgü
+kalır. Docker bayi paneli ayrı, salt okunur bir Node.js örneğidir.
 
-| Çalıştırma yolu | Sağlık / stok | Kart / fiyat | Beş bayi okuması | Profil ve limit ön kontrolü | Sipariş / mutabakat |
-|---|---|---|---|---|---|
-| [PHP](../../sdk/php/examples/standalone) | Gateway | Gateway | PHP CLI | PHP CLI | SQLite simülatörü |
-| [Laravel](../../sdk/laravel/test-app) | Gateway | Gateway | Artisan | Artisan | SQLite simülatörü |
-| [Node.js: JavaScript ve TypeScript](../../sdk/node/README.tr.md) | Gateway | Gateway | SDK + [panel](../../sdk/node/examples/dealer-panel/README.md) | SDK + panelde ayrı risk demosu | [Ayrı sipariş simülatörü](../../sdk/node/examples/order-lab/README.md) |
-| [Go](../../sdk/go/README.md) | Gateway | Gateway | SDK + örnek CLI | — | — |
-| [Ruby](../../sdk/ruby/README.md) | Gateway | — | — | — | — |
-| [Rust](../../sdk/rust/README.md) | Gateway | — | — | — | — |
+## Tek bir SDK ile dene
 
-Beş okuma: bayi siparişleri, portal onayı bekleyenler, cari hareketler,
-vadesi gelmemiş açık evrak ve iadeler düşüldükten sonra en çok satın alınan
-ürünler. Sipariş detayı PHP/Laravel örneğinde ayrıca bulunur.
+Repo kökünde aşağıdaki örneği çalıştır. Python 3.12 ve PHP 8.4 CLI
+(cURL, PDO SQLite ve mbstring) gerekir. Node.js için 24+, Go için 1.25+,
+Ruby için 3.3, Rust için 1.96 kullan. Windows’ta tam kabul testi için
+Bash/WSL kullan. PHP ve Laravel senaryolarından önce ilgili örneğin
+bağımlılıklarını kur:
 
-## Ortak olan ne?
+~~~sh
+composer install --working-dir=sdk/php/examples/standalone
+composer install --working-dir=sdk/laravel/test-app
+~~~
 
-Her SDK kendi `examples/` ve `tests/` klasörlerine sahiptir. Arayüz,
-tipler, hata yönetimi, framework kurulumu ve test biçimi SDK’ya aittir.
-`sdk/conformance/` yalnızca desteklenen özellikler için ortak HTTP
-sonuçlarını karşılaştırır. Örneğin doğrulanmış sıfır stok "0.000" iken
-ulaşılamayan stok bir hatadır. Desteklenmeyen özellik o SDK’ya uygulanmaz.
-Docker isteğe bağlıdır; yerel çalıştırma korunur.
+~~~sh
+python sdk/conformance/demo_parity.py node-js --show-results
+~~~
+
+`node-js` yerine `php`, `laravel`, `node-ts`, `go`, `ruby` veya
+`rust` yazabilirsin. Her çalıştırma üç yerel fixture servisini ve geçici
+SQLite dosyalarını kendi başlatır ve temizler; ERP bilgisi istemez.
+Okuma ve sipariş simülatörleri farklı fixture’lar kullanır; okuma
+senaryosundaki sıfır stok, yazma denemesinin başlangıç stokunu belirlemez.
+
+## Her SDK’da doğrulanan işler
+
+- Ürün kartı, depo stoku (tam ondalık değer ve doğrulanmış sıfır) ve iki fiyat kademesi
+- Bayi siparişi ve portal onayı bekleyenler, cari hareketleri, vadesi gelmemiş evrak ve en çok alınan ürünler
+- Bayi profili, bayi ayrımı ve yazma yetkisi vermeyen limit ön kontrolü
+- Limit reddinde belge oluşmaması; kabul, tekrarda aynı belge, farklı içerikte çakışma ve kayıp yanıttan sonra salt okunur mutabakat
+
+Daha derin, dile özgü testler ilgili SDK’nın `tests/` klasöründedir.
 
 ## Temiz kopyada kabul
 

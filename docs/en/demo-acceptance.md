@@ -1,31 +1,44 @@
-# Synthetic demo: coverage and acceptance
+# Synthetic demo scenarios and acceptance
 
 [Türkçe](../tr/demo-kabul.md)
 
-Coverage below refers to runnable **synthetic** examples. It does not mean
-live NetOpenX support or identical feature coverage in every runtime.
+PHP, Laravel, JavaScript, TypeScript, Go, Ruby and Rust run the same
+scenarios through their own client code. They share the data, HTTP contract
+and expected outcome, while API style, types and error handling stay
+language-specific. The Docker dealer dashboard is a separate, read-only
+Node.js example.
 
-| Runtime | Health / stock | Card / price | Five dealer reads | Profile and credit preview | Submit / reconcile |
-|---|---|---|---|---|---|
-| [PHP](../../sdk/php/examples/standalone) | Gateway | Gateway | PHP CLI | PHP CLI | SQLite simulator |
-| [Laravel](../../sdk/laravel/test-app) | Gateway | Gateway | Artisan | Artisan | SQLite simulator |
-| [Node.js: JavaScript and TypeScript](../../sdk/node/README.md) | Gateway | Gateway | SDK + [dashboard](../../sdk/node/examples/dealer-panel/README.en.md) | SDK + separate risk demo in dashboard | [Separate order lab](../../sdk/node/examples/order-lab/README.en.md) |
-| [Go](../../sdk/go/README.md) | Gateway | Gateway | SDK + example CLI | — | — |
-| [Ruby](../../sdk/ruby/README.md) | Gateway | — | — | — | — |
-| [Rust](../../sdk/rust/README.md) | Gateway | — | — | — | — |
+## Try one SDK
 
-Dealer reads include orders, orders pending portal approval, account
-movements, future-due open documents, and top products by net invoiced
-quantity. PHP/Laravel also demonstrate order detail.
+Run the example from the repository root. The shared fixture requires
+Python 3.12 and PHP 8.4 CLI (cURL, PDO SQLite and mbstring). Use Node.js 24+,
+Go 1.25+, Ruby 3.3 or Rust 1.96 as applicable. On Windows use Bash/WSL for
+the full acceptance suite. Before running the PHP or Laravel examples,
+install the corresponding dependencies:
 
-## What is shared?
+~~~sh
+composer install --working-dir=sdk/php/examples/standalone
+composer install --working-dir=sdk/laravel/test-app
+~~~
 
-Each SDK owns its `examples/` and `tests/`. Language-specific interfaces,
-types, errors, provider wiring and test idioms stay with each SDK.
-`sdk/conformance/` checks only shared HTTP outcomes across supported
-capabilities: for example, confirmed zero stock is "0.000"; an unavailable
-source is an error, not zero. Unsupported capabilities are not run as if
-the SDK implemented them. Docker is optional; native setup remains supported.
+~~~sh
+python sdk/conformance/demo_parity.py node-js --show-results
+~~~
+
+Replace `node-js` with `php`, `laravel`, `node-ts`, `go`, `ruby` or
+`rust`. Each run starts and cleans up three loopback fixture services and
+disposable SQLite state; it needs no ERP credentials. The read and order
+services use separate fixtures, so the confirmed-zero read does not define
+the order simulator’s initial inventory.
+
+## What every SDK verifies
+
+- Product card, warehouse stock (exact decimal and confirmed zero), and two price tiers
+- Dealer orders, pending portal approval, account movements, open future-due documents and top products
+- Dealer profile and isolation, and a credit preview that grants no write access
+- No document for a denied order; acceptance, exact replay, conflicting replay and read-only lost-response reconciliation
+
+The respective SDK’s `tests/` directory contains deeper runtime-specific tests.
 
 ## Clean-source acceptance
 

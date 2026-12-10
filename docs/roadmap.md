@@ -20,7 +20,8 @@ The synthetic baseline includes catalog, dealer pricing and credit, order submis
 ## Sentetik sürümün bitiş ölçütleri / Synthetic release criteria
 
 - [Kapsam matrisi ve temiz kurulum testi](tr/demo-kabul.md): her dil ve
-  örneğin neyi kapsadığı açık. Ruby/Rust sağlık ve stok ile sınırlı.
+  örneğin neyi kapsadığı açık. PHP, Laravel, Node.js, Go, Ruby ve Rust
+  aynı temel senaryoları çalıştırır.
 - Beş bayi okuması, fiyat ve salt okunur limit ön kontrolü Node.js'te var.
   JavaScript ve TypeScript tek paketi kullanır. Yazma simülatörü ayrı ve
   varsayılan olarak kapalıdır.
