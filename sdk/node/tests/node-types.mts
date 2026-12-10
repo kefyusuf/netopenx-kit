@@ -1,4 +1,4 @@
-import { GatewayClient, runGatewayCommand } from '../../sdk/node/index.js';
+import { GatewayClient, runGatewayCommand } from '@kefyusuf/netopenx-gateway';
 
 const client = new GatewayClient('http://127.0.0.1:8747', 'demo-a');
 const stock = await client.stock('DEMO-SKU', 'W1');

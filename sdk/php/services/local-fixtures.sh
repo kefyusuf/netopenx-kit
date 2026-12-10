@@ -68,7 +68,8 @@ start_server() {
     local name=$1 port=$2 docroot=$3 router=$4 log pid attempt
     shift 4
     log="$work/$name.log"
-    env "$@" php -S "127.0.0.1:$port" -t "$docroot" "$router" > "$log" 2>&1 &
+    : > "$log"
+    env "$@" php -S "127.0.0.1:$port" -t "$docroot" "$router" >> "$log" 2>&1 &
     pid=$!
     pids+=("$pid")
     for ((attempt=0; attempt<100; attempt++)); do

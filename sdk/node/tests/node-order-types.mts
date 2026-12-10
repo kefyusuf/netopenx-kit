@@ -1,4 +1,4 @@
-import { OrderLabClient, type SyntheticOrder } from '../../sdk/node/order-lab.js';
+import { OrderLabClient, type SyntheticOrder } from '@kefyusuf/netopenx-gateway/order-lab';
 
 const client = new OrderLabClient('http://127.0.0.1:8748', 'demo-a');
 const order: SyntheticOrder = { reference: 'DEMO', sku: 'DEMO-SKU', quantity: 1, warehouse: 'W1' };
