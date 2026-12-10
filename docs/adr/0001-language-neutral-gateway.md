@@ -34,3 +34,10 @@ phases cover dealer reads and order flow. Real ERP behavior depends on the
 isolated test-company verification in issue #10. Do not label a mock pass as
 NetOpenX compatibility. Do not publish SDKs, enable production access or
 change the current default branch as part of this ADR.
+
+## Later layout update
+
+The initial root PHP package was moved to `sdk/php` without changing its
+Composer identifier. The Laravel adapter now has its own package under
+`sdk/laravel`. Examples, simulations and the shared conformance runner are
+under `sdk/`; contracts and documentation stay language-neutral at the root.

@@ -11,15 +11,15 @@ PHP CLI, Composer kurulumları, cURL ve bu örnek için PDO SQLite gerekli. İki
 ~~~bash
 # Terminal 1, repo kökü:
 mkdir -p /tmp/netopenx-demo
-NETOPENX_MOCK_ORDER_DB=/tmp/netopenx-demo/erp.sqlite php -S 127.0.0.1:8746 -t tests tests/mock-router.php
+NETOPENX_MOCK_ORDER_DB=/tmp/netopenx-demo/erp.sqlite php -S 127.0.0.1:8746 -t sdk/php/tests sdk/php/tests/mock-router.php
 
 # Terminal 2, repo kökü (Composer kurulumlarından sonra):
 export NETOPENX_DEMO_SUBJECT=MEMBER-A
 export NETOPENX_ORDER_LEDGER=/tmp/netopenx-demo/local.sqlite
-php examples/standalone/bin/netopenx order:submit DEMO-001 DEMO-SKU 3 W1
-php tests/laravel/artisan netsis:order:submit DEMO-001 DEMO-SKU 3 W1
-php examples/standalone/bin/netopenx order:submit DEMO-002 DEMO-SKU 1 W1 lost-response
-php tests/laravel/artisan netsis:order:reconcile DEMO-002
+php sdk/php/examples/standalone/bin/netopenx order:submit DEMO-001 DEMO-SKU 3 W1
+php sdk/laravel/test-app/artisan netsis:order:submit DEMO-001 DEMO-SKU 3 W1
+php sdk/php/examples/standalone/bin/netopenx order:submit DEMO-002 DEMO-SKU 1 W1 lost-response
+php sdk/laravel/test-app/artisan netsis:order:reconcile DEMO-002
 ~~~
 
 İkinci komut ilk belgeyi yeniden kullanır. Üçüncü komut (temiz demo dosyalarında) belge yazılmış olsa bile yanıt beklerken unknown döner. Aynı referansı tekrar göndermek yeni POST atmaz. Son komut sadece okur; ERP kimliği, bayi kapsamı, referans ve içerik özeti uyuşursa sonucu yerelde kesinleştirir. Kayıt bulunamazsa unknown sürer. Aynı referansla değişen içerik conflict olur; başka bayi siparişine erişim verilmez.
@@ -28,4 +28,4 @@ php tests/laravel/artisan netsis:order:reconcile DEMO-002
 
 - Aktarım defteri yerel güvence, ERP kaydı ve kredi/stoğu güncelleyen işlem ise ayrı ve belirleyici kayıttır. Entegrasyon iki ayrı HTTP sunucusu kullansa bile ERP dosyası ortaktır.
 - Kayıp yanıt, ERP kaydı bulunamaması, limit ret, inceleme ve stok ret durumları ayrıdır. Bir üretim sisteminde birden fazla satış kanalı, dış sipariş anahtarı, yerleşik risk kuralları ve kayıt anındaki bağlayıcı denetim ayrıca doğrulanmalıdır.
-- İki bağımlılık kurulumu sonrasında php tests/admission.php komutu iki yerel ERP sürecinde senaryoları çalıştırır. Daha eski salt-okunur ön kontrol ve sipariş örneği ayrı test edilir.
+- İki bağımlılık kurulumu sonrasında php sdk/php/tests/admission.php komutu iki yerel ERP sürecinde senaryoları çalıştırır. Daha eski salt-okunur ön kontrol ve sipariş örneği ayrı test edilir.

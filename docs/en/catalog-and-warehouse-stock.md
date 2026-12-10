@@ -5,11 +5,11 @@ This read-only slice uses a local simulated ERP. It does not connect to a custom
 After starting the fixture and installing both Composer examples as described in the README:
 
 ~~~bash
-php examples/standalone/bin/netopenx catalog:show DEMO-SKU
-php examples/standalone/bin/netopenx stock:show DEMO-SKU DEMO-FIRM MAIN W1
+php sdk/php/examples/standalone/bin/netopenx catalog:show DEMO-SKU
+php sdk/php/examples/standalone/bin/netopenx stock:show DEMO-SKU DEMO-FIRM MAIN W1
 
-php tests/laravel/artisan netsis:catalog:show DEMO-SKU
-php tests/laravel/artisan netsis:stock:show DEMO-SKU DEMO-FIRM MAIN W1
+php sdk/laravel/test-app/artisan netsis:catalog:show DEMO-SKU
+php sdk/laravel/test-app/artisan netsis:stock:show DEMO-SKU DEMO-FIRM MAIN W1
 ~~~
 
 - Product metadata: code, name, barcode (leading zero preserved), base unit, active flag and attributes. This is not warehouse availability.

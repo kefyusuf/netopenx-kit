@@ -16,8 +16,8 @@ Laravel demosu aynı komutlarla çalışmaya devam eder.
 
 [OpenAPI sözleşmesi](../../contracts/v1/openapi.json) ve
 [beş sentetik örnek](../../contracts/v1/examples.json) birlikte sürümlenir.
-Python ortamında tests/contract/requirements.txt bağımlılıklarını kurup
-proje kökünde python tests/contract/verify.py çalıştırın. Bu kontrol örnekleri
+Python ortamında sdk/conformance/requirements.txt bağımlılıklarını kurup
+proje kökünde python sdk/conformance/verify.py çalıştırın. Bu kontrol örnekleri
 ve olumsuz şema vakalarını doğrular. HTTP yetkilendirme, gerçek zamanlı stok
 ve Netsis uyumluluğu test edilmiş sayılmaz.
 
@@ -26,7 +26,7 @@ ve Netsis uyumluluğu test edilmiş sayılmaz.
 PHP CLI ve cURL ile, proje kökünde ilk terminalde:
 
 ~~~bash
-php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
+php -S 127.0.0.1:8747 -t sdk/php/services/gateway/public sdk/php/services/gateway/router.php
 ~~~
 
 İkinci terminalde Bash/WSL kullanıcıları için (PowerShell'de aynı değişkenleri
@@ -35,12 +35,12 @@ php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
 ~~~bash
 export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747
 export NETOPENX_GATEWAY_TOKEN=demo-a
-composer install -d examples/standalone
-composer install -d tests/laravel
-php examples/standalone/bin/gateway stock DEMO-SKU W1
-php tests/laravel/artisan netsis:gateway stock DEMO-SKU W1
-node examples/node-js/gateway.mjs stock DEMO-SKU W1
-node examples/node-ts/gateway.mts stock DEMO-SKU W1
+composer install -d sdk/php/examples/standalone
+composer install -d sdk/laravel/test-app
+php sdk/php/examples/standalone/bin/gateway stock DEMO-SKU W1
+php sdk/laravel/test-app/artisan netsis:gateway stock DEMO-SKU W1
+node sdk/node/examples/node-js/gateway.mjs stock DEMO-SKU W1
+node sdk/node/examples/node-ts/gateway.mts stock DEMO-SKU W1
 ~~~
 
 Dört örnek de aynı `0.000` değerini JSON metni olarak döndürür. Node 24+
@@ -49,7 +49,7 @@ deposu hassasiyet sınamasıdır; `OFFLINE` veri kaynağı kesintisini gösterir
 `demo-b` aynı kaydı göremez. Bu kimlikler herkesçe bilinen sentetik demo
 değerleridir. Sunucuyu yalnız loopback'e bağlayın. Netsis'e bağlantı yoktur.
 
-Kurulumdan sonra `python tests/contract/gateway_e2e.py` HTTP'yi ve dört
+Kurulumdan sonra `python sdk/conformance/gateway_e2e.py` HTTP'yi ve dört
 istemciyi aynı örneklerle sınar. Test kendi geçici portunu seçer.
 
 ## Go istemcisi
@@ -60,7 +60,7 @@ içine eklenmedi. Go 1.25+ ile `sdk/go` klasöründe
 sunucu ve ortam değişkenleri geçerlidir. Miktar Go tarafında da metindir.
 
 Ortak HTTP sınamasına Go'yu eklemek için proje kökünde
-`python tests/contract/gateway_e2e.py --with-go` çalıştırın. Go modülünün
+`python sdk/conformance/gateway_e2e.py --with-go` çalıştırın. Go modülünün
 altında `go test ./...` istemcinin kendi testlerini çalıştırır.
 
 ## Ürün kartı ve bayiye özel fiyat
@@ -68,10 +68,10 @@ altında `go test ./...` istemcinin kendi testlerini çalıştırır.
 Yerel köprü çalışırken, aynı ortam değişkenleriyle:
 
 ~~~bash
-php examples/standalone/bin/gateway product DEMO-SKU
-php examples/standalone/bin/gateway price DEMO-SKU 10
-php tests/laravel/artisan netsis:gateway product DEMO-SKU
-php tests/laravel/artisan netsis:gateway price DEMO-SKU 10
+php sdk/php/examples/standalone/bin/gateway product DEMO-SKU
+php sdk/php/examples/standalone/bin/gateway price DEMO-SKU 10
+php sdk/laravel/test-app/artisan netsis:gateway product DEMO-SKU
+php sdk/laravel/test-app/artisan netsis:gateway price DEMO-SKU 10
 ~~~
 
 Ürün kartı ad, barkod, birim, aktiflik ve özellikleri döndürür. Barkod metin
@@ -86,7 +86,7 @@ doğrulanamıyorsa 503 döner. Fiyat sonucu sipariş izni değildir.
 Bu okumalar düz PHP, Laravel, Node.js ve Go istemcilerinde desteklenir.
 [Node.js hızlı başlangıcı](../../sdk/node/README.md) JavaScript ve TypeScript
 için aynı npm paketini kullanır. Beş örneği birlikte test etmek için:
-`python tests/contract/catalog_e2e.py --with-go`.
+`python sdk/conformance/catalog_e2e.py --with-go`.
 
 ## Bayi siparişlerini okuma
 
@@ -97,7 +97,7 @@ dahildir; `approval` portal filtresidir: `all`, `pending`, `approved` veya
 `200 {"orders":[]}` döner; doğrulanamayan okuma boş listeye çevrilmez.
 
 Node.js: `await client.orders('2026-12-01', '2026-12-10', 'pending')`.
-[İki sipariş listesinin panel örneği](../../examples/node-dealer-panel/README.md).
+[İki sipariş listesinin panel örneği](../../sdk/node/examples/dealer-panel/README.md).
 
 ## Cari özet ve ürün sıralaması
 
@@ -114,4 +114,4 @@ Node.js karşılığı: `client.insights('2026-12-01', '2026-12-10', 'TRY')`.
 `GET /v1/dealer/profile` ve `GET /v1/dealer/credit-preview/{sku}/{quantity}/{warehouse}`
 sunucuda seçilen sahte bayi için ayrı yerel risk simülatörünü okur.
 `write_authorized` her durumda `false`; tutarlar kuruş cinsinden metindir.
-Belirsiz sonuç izin anlamına gelmez. [Kurulum ve test](../../examples/node-dealer-panel/README.md).
+Belirsiz sonuç izin anlamına gelmez. [Kurulum ve test](../../sdk/node/examples/dealer-panel/README.md).

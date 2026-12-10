@@ -1,0 +1,48 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "da49a8f2b207d9d17c665eab94b2de7f",
+    "packages": [
+        {
+            "name": "kefyusuf/netopenx-php",
+            "version": "0.2.0-alpha.1",
+            "dist": {
+                "type": "path",
+                "url": "../..",
+                "reference": "09604d2346f16be059ec398d57afc244fde23bcf"
+            },
+            "require": {
+                "ext-curl": "*",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Kefyusuf\\NetOpenX\\": "src/"
+                }
+            },
+            "description": "Framework-independent PHP client and local integration primitives",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {
+        "kefyusuf/netopenx-php": 15
+    },
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {},
+    "platform-dev": {},
+    "platform-overrides": {
+        "php": "8.3.0"
+    },
+    "plugin-api-version": "2.11.0"
+}

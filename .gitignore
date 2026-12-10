@@ -2,7 +2,11 @@ vendor/
 .env
 *.sqlite
 *.sqlite-*
-/tests/laravel/bootstrap/cache/*.php
+/sdk/laravel/test-app/bootstrap/cache/*.php
 
 # Disposable order-lab state
 /.local-order-lab/
+
+# Local test and runtime artifacts
+/sdk/laravel/test-app/storage/
+__pycache__/

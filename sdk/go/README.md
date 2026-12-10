@@ -8,7 +8,7 @@ is implied.
 From the repository root, start the fixture:
 
 ~~~sh
-php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
+php -S 127.0.0.1:8747 -t sdk/php/services/gateway/public sdk/php/services/gateway/router.php
 ~~~
 
 In another terminal with Go 1.25 or later:

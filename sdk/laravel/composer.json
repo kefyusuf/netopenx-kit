@@ -1,0 +1,23 @@
+{
+  "name": "kefyusuf/netopenx-laravel",
+  "description": "Laravel service provider and Artisan integration for NetOpenX Kit",
+  "type": "library",
+  "version": "0.2.0-alpha.1",
+  "require": {
+    "php": "^8.3",
+    "illuminate/support": "^13.0",
+    "kefyusuf/netopenx-php": "0.2.0-alpha.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "Kefyusuf\\NetOpenX\\Laravel\\": "src/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Kefyusuf\\NetOpenX\\Laravel\\NetOpenXServiceProvider"
+      ]
+    }
+  }
+}

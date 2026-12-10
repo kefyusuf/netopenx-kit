@@ -9,11 +9,11 @@ PHP 8.3+ CLI, cURL, PDO SQLite ve Composer 2 ile modern örneği kurun. Testler 
 Bash/WSL2 örneği:
 
 ~~~bash
-composer install --working-dir=examples/standalone
+composer install --working-dir=sdk/php/examples/standalone
 umask 077
 export SPOOL=/tmp/netopenx-legacy-demo
 mkdir -p "$SPOOL"/{inbox,processing,results,rejected}
-NETOPENX_MOCK_ORDER_DB="$SPOOL/mock-erp.sqlite" php -S 127.0.0.1:8746 -t tests tests/mock-router.php
+NETOPENX_MOCK_ORDER_DB="$SPOOL/mock-erp.sqlite" php -S 127.0.0.1:8746 -t sdk/php/tests sdk/php/tests/mock-router.php
 ~~~
 
 İkinci terminalde, repo kökünden:
@@ -22,11 +22,11 @@ NETOPENX_MOCK_ORDER_DB="$SPOOL/mock-erp.sqlite" php -S 127.0.0.1:8746 -t tests t
 export SPOOL=/tmp/netopenx-legacy-demo
 export NETOPENX_DEMO_SUBJECT=MEMBER-A
 export NETOPENX_ORDER_LEDGER="$SPOOL/order-ledger.sqlite"
-php -r 'require "examples/legacy-producer/publish.php"; exit(netopenx_publish_job(getenv("SPOOL")."/inbox", array("schema_version"=>1,"reference"=>"LEGACY-001","sku"=>"DEMO-SKU","quantity"=>1,"warehouse"=>"W1")) ? 0 : 1);'
-php examples/standalone/bin/legacy-spool "$SPOOL" drain
+php -r 'require "sdk/php/examples/legacy-producer/publish.php"; exit(netopenx_publish_job(getenv("SPOOL")."/inbox", array("schema_version"=>1,"reference"=>"LEGACY-001","sku"=>"DEMO-SKU","quantity"=>1,"warehouse"=>"W1")) ? 0 : 1);'
+php sdk/php/examples/standalone/bin/legacy-spool "$SPOOL" drain
 cat "$SPOOL/results/LEGACY-001.json"
 # Yalnız belirsiz veya yarım kalan işte, operatör komutu:
-php examples/standalone/bin/legacy-spool "$SPOOL" reconcile LEGACY-001
+php sdk/php/examples/standalone/bin/legacy-spool "$SPOOL" reconcile LEGACY-001
 ~~~
 
 ## Dosya sözleşmesi ve arıza davranışı
@@ -37,4 +37,4 @@ php examples/standalone/bin/legacy-spool "$SPOOL" reconcile LEGACY-001
 - Çalışan süreç kesilirse processing içindeki dosya kendiliğinden yeniden gönderilmez. Sabit bayi ve ERP kimliği altında sadece sorgulayan reconcile, sonucu doğrularsa .reconciled.json dosyasına ekler. İlk unknown sonucu saklanır. Kayıt bulunamazsa karar yine unknown kalır.
 - Başarılı dosya bırakma sipariş kabulü değildir. Eski uygulama siparişi kaydedip dosya bırakmanın tek işlem olduğunu varsaymamalı. Üretimde işlem içi outbox veya düzenli eksik-iş mutabakatı ayrı doğrulanmalıdır. Demo saklama/temizlik ve çoklu sunucu kuyruğu sağlamaz.
 
-Test: php tests/spool.php. Gerçek Netsis, dosya sisteminin çökme dayanıklılığı ve müşteri çalışma ortamı bu testlerle kanıtlanmaz.
+Test: php sdk/php/tests/spool.php. Gerçek Netsis, dosya sisteminin çökme dayanıklılığı ve müşteri çalışma ortamı bu testlerle kanıtlanmaz.

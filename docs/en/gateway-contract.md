@@ -15,8 +15,8 @@ and Laravel demo commands are unchanged.
 
 Version [OpenAPI](../../contracts/v1/openapi.json) and
 [the five synthetic cases](../../contracts/v1/examples.json) together.
-Install tests/contract/requirements.txt into a Python environment, then run
-python tests/contract/verify.py from the repository root. This checks example
+Install sdk/conformance/requirements.txt into a Python environment, then run
+python sdk/conformance/verify.py from the repository root. This checks example
 data, response schemas and negative cases; it does not exercise HTTP auth,
 live inventory or the Netsis service.
 
@@ -25,7 +25,7 @@ live inventory or the Netsis service.
 From the repository root, start the loopback fixture in one terminal:
 
 ~~~bash
-php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
+php -S 127.0.0.1:8747 -t sdk/php/services/gateway/public sdk/php/services/gateway/router.php
 ~~~
 
 In another terminal (Bash/WSL):
@@ -33,12 +33,12 @@ In another terminal (Bash/WSL):
 ~~~bash
 export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747
 export NETOPENX_GATEWAY_TOKEN=demo-a
-composer install -d examples/standalone
-composer install -d tests/laravel
-php examples/standalone/bin/gateway stock DEMO-SKU W1
-php tests/laravel/artisan netsis:gateway stock DEMO-SKU W1
-node examples/node-js/gateway.mjs stock DEMO-SKU W1
-node examples/node-ts/gateway.mts stock DEMO-SKU W1
+composer install -d sdk/php/examples/standalone
+composer install -d sdk/laravel/test-app
+php sdk/php/examples/standalone/bin/gateway stock DEMO-SKU W1
+php sdk/laravel/test-app/artisan netsis:gateway stock DEMO-SKU W1
+node sdk/node/examples/node-js/gateway.mjs stock DEMO-SKU W1
+node sdk/node/examples/node-ts/gateway.mts stock DEMO-SKU W1
 ~~~
 
 All four return "0.000" as JSON text. Node 24+ examples share the same local
@@ -46,7 +46,7 @@ package. Choose warehouse EXACT for a precision case or OFFLINE for source
 unavailability. The demo-b actor cannot read this resource. These are public
 fictional credentials; bind to loopback only. The fixture never calls Netsis.
 
-After setup, run python tests/contract/gateway_e2e.py to check HTTP and all
+After setup, run python sdk/conformance/gateway_e2e.py to check HTTP and all
 four clients with the golden cases. The runner selects its own temporary port.
 
 ## Go client
@@ -56,7 +56,7 @@ gateway and environment variables. On Go 1.25+, run
 `go run ./cmd/netopenx-gateway stock DEMO-SKU W1` from `sdk/go`.
 The amount stays a string in Go as well.
 
-Run `python tests/contract/gateway_e2e.py --with-go` from the repository
+Run `python sdk/conformance/gateway_e2e.py --with-go` from the repository
 root to include Go in the shared tests, and `go test ./...` from `sdk/go`
 for the Go-specific checks.
 
@@ -65,10 +65,10 @@ for the Go-specific checks.
 With the local gateway running, reuse the same environment variables:
 
 ~~~bash
-php examples/standalone/bin/gateway product DEMO-SKU
-php examples/standalone/bin/gateway price DEMO-SKU 10
-php tests/laravel/artisan netsis:gateway product DEMO-SKU
-php tests/laravel/artisan netsis:gateway price DEMO-SKU 10
+php sdk/php/examples/standalone/bin/gateway product DEMO-SKU
+php sdk/php/examples/standalone/bin/gateway price DEMO-SKU 10
+php sdk/laravel/test-app/artisan netsis:gateway product DEMO-SKU
+php sdk/laravel/test-app/artisan netsis:gateway price DEMO-SKU 10
 ~~~
 
 Product cards include name, barcode, unit, active flag and attributes.
@@ -83,7 +83,7 @@ unverifiable source returns 503. A quote does not authorize an order.
 Standalone PHP, Laravel, Node.js and Go support both operations.
 The [Node.js quickstart](../../sdk/node/README.md) uses one package for JS
 and TS. Check all five consumers with
-`python tests/contract/catalog_e2e.py --with-go`.
+`python sdk/conformance/catalog_e2e.py --with-go`.
 
 ## Dealer order reads
 
@@ -94,7 +94,7 @@ are inclusive; the portal filter is `all`, `pending`, `approved`, or
 result is `200 {"orders":[]}`; an unverified read is not an empty result.
 
 Node.js: `await client.orders('2026-12-01', '2026-12-10', 'pending')`.
-[Dashboard example with both order lists](../../examples/node-dealer-panel/README.en.md).
+[Dashboard example with both order lists](../../sdk/node/examples/dealer-panel/README.en.md).
 
 ## Dealer finance and product ranking
 
@@ -110,4 +110,4 @@ thousandth-unit quantities are exact decimal strings. Node.js usage:
 `GET /v1/dealer/profile` and `GET /v1/dealer/credit-preview/{sku}/{quantity}/{warehouse}`
 use the optional local risk fixture for the server-selected demo dealer.
 `write_authorized` is always `false`; evidence amounts are minor-unit strings.
-Indeterminate is not permission. [Setup and test](../../examples/node-dealer-panel/README.en.md).
+Indeterminate is not permission. [Setup and test](../../sdk/node/examples/dealer-panel/README.en.md).

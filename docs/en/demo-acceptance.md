@@ -7,9 +7,9 @@ live NetOpenX support or identical feature coverage in every runtime.
 
 | Runtime | Health / stock | Card / price | Five dealer reads | Profile and credit preview | Submit / reconcile |
 |---|---|---|---|---|---|
-| [Standalone PHP](../../examples/standalone) | Gateway | Gateway | PHP CLI | PHP CLI | SQLite simulator |
-| [Laravel](../../tests/laravel) | Gateway | Gateway | Artisan | Artisan | SQLite simulator |
-| [Node.js: JavaScript and TypeScript](../../sdk/node/README.md) | Gateway | Gateway | SDK + [dashboard](../../examples/node-dealer-panel/README.en.md) | SDK + separate risk demo in dashboard | [Separate order lab](../../examples/node-order-lab/README.en.md) |
+| [Standalone PHP](../../sdk/php/examples/standalone) | Gateway | Gateway | PHP CLI | PHP CLI | SQLite simulator |
+| [Laravel](../../sdk/laravel/test-app) | Gateway | Gateway | Artisan | Artisan | SQLite simulator |
+| [Node.js: JavaScript and TypeScript](../../sdk/node/README.md) | Gateway | Gateway | SDK + [dashboard](../../sdk/node/examples/dealer-panel/README.en.md) | SDK + separate risk demo in dashboard | [Separate order lab](../../sdk/node/examples/order-lab/README.en.md) |
 | [Go](../../sdk/go/README.md) | Gateway | Gateway | SDK + example CLI | — | — |
 | [Ruby](../../sdk/ruby/README.md) | Gateway | — | — | — | — |
 | [Rust](../../sdk/rust/README.md) | Gateway | — | — | — | — |
@@ -27,8 +27,8 @@ Use Bash or WSL. Install PHP 8.4 with cURL and PDO SQLite, Composer 2, Node.js
 Cargo and rustfmt, and Python 3.
 
 ~~~sh
-python -m pip install -r tests/contract/requirements.txt
-bash tests/contract/acceptance.sh
+python -m pip install -r sdk/conformance/requirements.txt
+bash sdk/conformance/acceptance.sh
 ~~~
 
 The gate builds or installs dependencies with the standard tools and sends
