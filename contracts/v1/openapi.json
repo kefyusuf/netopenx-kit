@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "NetOpenX Integration Gateway",
-    "version": "0.1.0-draft",
+    "version": "0.2.0-draft",
     "description": "Consumer API implemented by the loopback-only synthetic gateway. It is not the proprietary Logo NetOpenX REST API."
   },
   "servers": [
@@ -102,6 +102,164 @@
           },
           "503": {
             "description": "Current stock could not be verified; do not substitute zero.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/catalog/items/{sku}": {
+      "get": {
+        "operationId": "getProduct",
+        "description": "Read a product card visible to the caller. Stock is a separate endpoint.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A visible product or effective price.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing, not visible, or no effective price. Intentionally indistinguishable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream data cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/catalog/items/{sku}/price/{quantity}": {
+      "get": {
+        "operationId": "getDealerPrice",
+        "description": "Read a dealer-scoped unit price for a whole-item quantity. Eligibility and order submission are separate. Amounts use exact integer text in minor units.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+            }
+          },
+          {
+            "name": "quantity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A visible product or effective price.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceQuote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing, not visible, or no effective price. Intentionally indistinguishable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream data cannot be verified.",
             "content": {
               "application/json": {
                 "schema": {
@@ -226,6 +384,117 @@
             "type": "string"
           }
         }
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "barcode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{1,32}(?![\\s\\S])"
+          },
+          "unit": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "attributes": {
+            "type": "object",
+            "maxProperties": 16,
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_-]{0,31}(?![\\s\\S])"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "required": [
+          "sku",
+          "name",
+          "barcode",
+          "unit",
+          "active",
+          "attributes"
+        ],
+        "additionalProperties": false
+      },
+      "PriceQuote": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "min_quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "unit": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+          },
+          "unit_price_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,17})(?![\\s\\S])"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}(?![\\s\\S])"
+          },
+          "vat_basis_points": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "vat_included": {
+            "type": "boolean"
+          },
+          "effective_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z(?![\\s\\S])"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z(?![\\s\\S])"
+          }
+        },
+        "required": [
+          "sku",
+          "quantity",
+          "min_quantity",
+          "unit",
+          "unit_price_minor",
+          "currency",
+          "vat_basis_points",
+          "vat_included",
+          "effective_at",
+          "valid_until"
+        ],
+        "additionalProperties": false
       }
     }
   }

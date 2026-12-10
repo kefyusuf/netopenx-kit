@@ -26,7 +26,13 @@ if (str_contains($uri, '?')) {
 if ($uri === '/v1/health') {
     reply(200, ['status' => 'ok', 'component' => 'gateway']);
 }
-if (!preg_match('~\A/v1/catalog/items/([^/]+)/warehouses/([^/]+)/stock\z~', $uri, $parts)) {
+$kind = match (true) {
+    preg_match('~\A/v1/catalog/items/([^/]+)/warehouses/([^/]+)/stock\z~', $uri, $parts) === 1 => 'stock',
+    preg_match('~\A/v1/catalog/items/([^/]+)/price/([^/]+)\z~', $uri, $parts) === 1 => 'price',
+    preg_match('~\A/v1/catalog/items/([^/]+)\z~', $uri, $parts) === 1 => 'product',
+    default => null,
+};
+if ($kind === null) {
     reply(404, ['code' => 'not_found']);
 }
 $dealer = match ($_SERVER['HTTP_AUTHORIZATION'] ?? '') {
@@ -37,12 +43,54 @@ $dealer = match ($_SERVER['HTTP_AUTHORIZATION'] ?? '') {
 if ($dealer === null) {
     reply(401, ['code' => 'unauthenticated']);
 }
-[, $sku, $warehouse] = $parts;
-foreach ([$sku, $warehouse] as $part) {
-    if (!preg_match('/\A[A-Z0-9][A-Z0-9_-]{0,63}\z/', $part)) {
-        reply(400, ['code' => 'invalid_input']);
-    }
+$sku = $parts[1];
+$value = $parts[2] ?? null;
+if (!preg_match('/\A[A-Z0-9][A-Z0-9_-]{0,63}\z/', $sku)) {
+    reply(400, ['code' => 'invalid_input']);
 }
+if ($kind === 'price' && (!preg_match('/\A[1-9][0-9]{0,6}\z/', $value) || (int) $value > 1000000)) {
+    reply(400, ['code' => 'invalid_input']);
+}
+if ($kind === 'stock' && !preg_match('/\A[A-Z0-9][A-Z0-9_-]{0,63}\z/', $value)) {
+    reply(400, ['code' => 'invalid_input']);
+}
+
+if ($kind !== 'stock') {
+    $product = match ($sku) {
+        'DEMO-SKU' => ['name' => 'Örnek ürün', 'barcode' => '0123456789012'],
+        'DEMO-PRIVATE' => $dealer === 'A' ? ['name' => 'Bayiye özel ürün', 'barcode' => null] : null,
+        'DEMO-OFFLINE', 'DEMO-EXPIRED' => $dealer === 'A' ? ['name' => 'Sentetik kontrol ürünü', 'barcode' => null] : null,
+        default => null,
+    };
+    if ($product === null) {
+        reply(404, ['code' => 'not_found']);
+    }
+    if ($kind === 'product') {
+        reply(200, [
+            'sku' => $sku, ...$product, 'unit' => 'ADET', 'active' => true,
+            'attributes' => ['color' => 'Blue', 'material' => 'Steel'],
+        ]);
+    }
+    if ($sku === 'DEMO-OFFLINE') {
+        reply(503, ['code' => 'upstream_unavailable']);
+    }
+    $count = (int) $value;
+    $tier = $dealer === 'A' && $count >= 10 ? 10 : 1;
+    $effective = '2020-01-01T00:00:00Z';
+    $until = $sku === 'DEMO-EXPIRED' ? '2021-01-01T00:00:00Z' : '2099-01-01T00:00:00Z';
+    $now = gmdate('Y-m-d\TH:i:s\Z');
+    if ($now < $effective || $now >= $until) {
+        reply(404, ['code' => 'not_found']);
+    }
+    reply(200, [
+        'sku' => $sku, 'quantity' => $count, 'min_quantity' => $tier, 'unit' => 'ADET',
+        'unit_price_minor' => $dealer === 'B' ? '135000' : ($tier === 10 ? '110000' : '120000'),
+        'currency' => 'TRY', 'vat_basis_points' => 2000, 'vat_included' => false,
+        'effective_at' => $effective, 'valid_until' => $until,
+    ]);
+}
+
+$warehouse = $value;
 if ($dealer !== 'A' || $sku !== 'DEMO-SKU') {
     reply(404, ['code' => 'not_found']);
 }

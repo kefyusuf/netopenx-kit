@@ -62,3 +62,27 @@ sunucu ve ortam değişkenleri geçerlidir. Miktar Go tarafında da metindir.
 Ortak HTTP sınamasına Go'yu eklemek için proje kökünde
 `python tests/contract/gateway_e2e.py --with-go` çalıştırın. Go modülünün
 altında `go test ./...` istemcinin kendi testlerini çalıştırır.
+
+## Ürün kartı ve bayiye özel fiyat
+
+Yerel köprü çalışırken, aynı ortam değişkenleriyle:
+
+~~~bash
+php examples/standalone/bin/gateway product DEMO-SKU
+php examples/standalone/bin/gateway price DEMO-SKU 10
+php tests/laravel/artisan netsis:gateway product DEMO-SKU
+php tests/laravel/artisan netsis:gateway price DEMO-SKU 10
+~~~
+
+Ürün kartı ad, barkod, birim, aktiflik ve özellikleri döndürür. Barkod metin
+olarak taşınır; baştaki sıfır kaybolmaz. Stok ayrı uçtadır.
+
+Fiyat okuması şimdilik 1–1.000.000 arası tam adet alır. Örnekte bayi A için
+9 adette birim fiyat 1.200 TL, 10 adette 1.100 TL; bayi B için 10 adette
+1.350 TL. Bunlar sentetik ve KDV hariç birim fiyatlardır. Kuruş tutarı JSON'da
+metindir. Geçerli fiyat yoksa/ürün kapsam dışındaysa 404, fiyat kaynağı
+doğrulanamıyorsa 503 döner. Fiyat sonucu sipariş izni değildir.
+
+Bu iki yeni uç düz PHP ve Laravel örneklerinde doğrulandı. Node ve Go'nun
+stok desteği değişmedi; yeni uçlar bu istemcilere henüz eklenmedi.
+Test: `python tests/contract/catalog_e2e.py`.

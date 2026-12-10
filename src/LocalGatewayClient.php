@@ -44,6 +44,68 @@ final readonly class LocalGatewayClient
         return $body;
     }
 
+    public function product(string $sku): array
+    {
+        if (!self::code($sku)) {
+            throw new ReadFailure('invalid_input');
+        }
+        $body = $this->get("/v1/catalog/items/$sku", true);
+        if (count($body) !== 6 || ($body['sku'] ?? null) !== $sku || !self::text($body['name'] ?? null)
+            || !array_key_exists('barcode', $body)
+            || ($body['barcode'] !== null && (!is_string($body['barcode']) || !preg_match('/\A[0-9]{1,32}\z/', $body['barcode'])))
+            || !self::code($body['unit'] ?? null) || !is_bool($body['active'] ?? null)
+            || !(($body['attributes'] ?? null) instanceof \stdClass) || count((array) $body['attributes']) > 16) {
+            throw new ReadFailure('invalid_response');
+        }
+        foreach ((array) $body['attributes'] as $key => $value) {
+            if (!is_string($key) || !preg_match('/\A[a-z][a-z0-9_-]{0,31}\z/', $key) || !self::text($value)) {
+                throw new ReadFailure('invalid_response');
+            }
+        }
+        return $body;
+    }
+
+    public function price(string $sku, int $quantity): array
+    {
+        if (!self::code($sku) || $quantity < 1 || $quantity > 1000000) {
+            throw new ReadFailure('invalid_input');
+        }
+        $body = $this->get("/v1/catalog/items/$sku/price/$quantity", true);
+        $minimum = $body['min_quantity'] ?? null;
+        $amount = $body['unit_price_minor'] ?? null;
+        $vat = $body['vat_basis_points'] ?? null;
+        $currency = $body['currency'] ?? null;
+        $effective = $body['effective_at'] ?? null;
+        $until = $body['valid_until'] ?? null;
+        if (count($body) !== 10 || ($body['sku'] ?? null) !== $sku || ($body['quantity'] ?? null) !== $quantity
+            || !is_int($minimum) || $minimum < 1 || $minimum > $quantity || !self::code($body['unit'] ?? null)
+            || !is_string($amount) || !preg_match('/\A(?:0|[1-9][0-9]{0,17})\z/', $amount)
+            || !is_string($currency) || !preg_match('/\A[A-Z]{3}\z/', $currency)
+            || !is_int($vat) || $vat < 0 || $vat > 10000 || !is_bool($body['vat_included'] ?? null)
+            || !self::timestamp($effective) || !self::timestamp($until) || $effective >= $until) {
+            throw new ReadFailure('invalid_response');
+        }
+        $now = gmdate('Y-m-d\TH:i:s\Z');
+        if ($now < $effective || $now >= $until) {
+            throw new ReadFailure('not_found');
+        }
+        return $body;
+    }
+
+    private static function text(mixed $value): bool
+    {
+        return is_string($value) && trim($value) !== '' && strlen($value) <= 800 && preg_match('/\A.{1,200}\z/us', $value) === 1;
+    }
+
+    private static function timestamp(mixed $value): bool
+    {
+        if (!is_string($value) || !preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\z/', $value)) {
+            return false;
+        }
+        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d\TH:i:s\Z', $value, new \DateTimeZone('UTC'));
+        return $parsed !== false && $parsed->format('Y-m-d\TH:i:s\Z') === $value;
+    }
+
     private static function code(mixed $value): bool
     {
         return is_string($value) && preg_match('/\A[A-Z0-9][A-Z0-9_-]{0,63}\z/', $value) === 1;
@@ -82,13 +144,14 @@ final readonly class LocalGatewayClient
             throw new ReadFailure('invalid_response');
         }
         try {
-            $body = json_decode($raw, true, 8, JSON_THROW_ON_ERROR);
+            $decoded = json_decode($raw, false, 8, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
             throw new ReadFailure('invalid_response');
         }
-        if (!is_array($body) || array_is_list($body)) {
+        if (!$decoded instanceof \stdClass) {
             throw new ReadFailure('invalid_response');
         }
+        $body = (array) $decoded;
         if ($status !== 200) {
             $expected = [400 => 'invalid_input', 401 => 'unauthenticated', 404 => 'not_found', 503 => 'upstream_unavailable'][$status] ?? null;
             throw new ReadFailure($expected !== null && $body === ['code' => $expected] ? $expected : 'invalid_response');
