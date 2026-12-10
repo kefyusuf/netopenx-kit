@@ -21,6 +21,7 @@ $token = getenv('NETOPENX_MOCK_TOKEN');
     $argv[1] ?? '',
     array_slice($argv, 2),
     (string) getenv('NETOPENX_DEMO_SUBJECT'),
+    (string) getenv('NETOPENX_ORDER_LEDGER'),
 );
 echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR).PHP_EOL;
 exit($exit);

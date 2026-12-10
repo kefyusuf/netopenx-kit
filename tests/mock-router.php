@@ -9,6 +9,10 @@ function answer(int $code, array|string $value): never
     echo is_string($value) ? $value : json_encode($value, JSON_THROW_ON_ERROR);
     exit;
 }
+if ($_SERVER['REMOTE_ADDR'] === '127.0.0.1' && is_string($path) && str_starts_with($path, '/demo/admission/')) {
+    require __DIR__.'/mock-admission.php';
+    mockAdmission($path);
+}
 if ($_SERVER['REMOTE_ADDR'] !== '127.0.0.1' || $_SERVER['REQUEST_METHOD'] !== 'GET') {
     answer(405, ['status' => 'blocked']);
 }
