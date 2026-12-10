@@ -20,12 +20,12 @@ final readonly class MockReadClient
         $checks = ['reachability' => 'skipped', 'version' => 'skipped', 'mock_protected_read' => 'skipped'];
         $step = 'reachability';
         try {
-            if (($this->get('/api/v2/public/Ping', false)['ping'] ?? null) !== 'pong') {
+            if (($this->request('/api/v2/public/Ping', false)['ping'] ?? null) !== 'pong') {
                 throw new ReadFailure('invalid_response');
             }
             $checks[$step] = 'ok';
             $step = 'version';
-            $version = $this->get('/api/v2/public/Version', false)['version'] ?? null;
+            $version = $this->request('/api/v2/public/Version', false)['version'] ?? null;
             if (! is_string($version) || $version === '') {
                 throw new ReadFailure('invalid_response');
             }
@@ -55,7 +55,7 @@ final readonly class MockReadClient
     public function catalogItem(string $code): CatalogItem
     {
         self::validateKey($code);
-        $data = $this->get('/api/v2/Items/'.rawurlencode($code), true)['record'] ?? null;
+        $data = $this->request('/api/v2/Items/'.rawurlencode($code), true)['record'] ?? null;
         if (!is_array($data)) {
             throw new ReadFailure('invalid_response');
         }
@@ -70,7 +70,7 @@ final readonly class MockReadClient
             self::validateKey($key);
         }
         $query = http_build_query($scope, '', '&', PHP_QUERY_RFC3986);
-        $data = $this->get('/demo/warehouse-availability?'.$query, true)['stock'] ?? null;
+        $data = $this->request('/demo/warehouse-availability?'.$query, true)['stock'] ?? null;
         if (!is_array($data)) {
             throw new ReadFailure('invalid_response');
         }
@@ -80,7 +80,7 @@ final readonly class MockReadClient
 
     public function dealerProfile(DemoDealerContext $dealer): DealerPayload
     {
-        $data = $this->get('/demo/dealer/profile', true, $dealer->fixtureToken())['dealer'] ?? null;
+        $data = $this->request('/demo/dealer/profile', true, $dealer->fixtureToken())['dealer'] ?? null;
         if (!is_array($data)) {
             throw new ReadFailure('invalid_response');
         }
@@ -95,7 +95,7 @@ final readonly class MockReadClient
             throw new ReadFailure('invalid_input');
         }
         $query = http_build_query(compact('sku', 'quantity'), '', '&', PHP_QUERY_RFC3986);
-        $data = $this->get('/demo/dealer/quote?'.$query, true, $dealer->fixtureToken())['quote'] ?? null;
+        $data = $this->request('/demo/dealer/quote?'.$query, true, $dealer->fixtureToken())['quote'] ?? null;
         if (!is_array($data)) {
             throw new ReadFailure('invalid_response');
         }
@@ -105,12 +105,37 @@ final readonly class MockReadClient
 
     public function dealerRisk(DemoDealerContext $dealer): DemoRiskSnapshot
     {
-        $data = $this->get('/demo/dealer/risk', true, $dealer->fixtureToken())['risk'] ?? null;
+        $data = $this->request('/demo/dealer/risk', true, $dealer->fixtureToken())['risk'] ?? null;
         if (!is_array($data)) {
             throw new ReadFailure('invalid_response');
         }
 
         return DemoRiskSnapshot::fromMock($data, $dealer, time());
+    }
+
+    public function mockAdmissionInstance(DemoDealerContext $dealer): string
+    {
+        $data = $this->request('/demo/admission/capability', true, $dealer->fixtureToken());
+        if (($data['admission'] ?? null) !== 'sqlite-v1' || !is_string($data['instance'] ?? null)
+            || !preg_match('/\\A[a-f0-9]{32}\\z/', $data['instance'])) {
+            throw new ReadFailure('invalid_response');
+        }
+
+        return $data['instance'];
+    }
+
+    public function sendMockOrder(DemoDealerContext $dealer, string $instance, array $order, string $scenario): array
+    {
+        $result = $this->request('/demo/admission/orders', true, $dealer->fixtureToken(), compact('order', 'instance', 'scenario'));
+
+        return is_array($result['order'] ?? null) ? $result['order'] : throw new ReadFailure('invalid_response');
+    }
+
+    public function lookupMockOrder(DemoDealerContext $dealer, string $reference): array
+    {
+        $result = $this->request('/demo/admission/orders/'.rawurlencode($reference), true, $dealer->fixtureToken());
+
+        return is_array($result['order'] ?? null) ? $result['order'] : throw new ReadFailure('invalid_response');
     }
 
     private static function validateKey(string $key): void
@@ -125,7 +150,7 @@ final readonly class MockReadClient
         if (! preg_match('/\A[A-Z0-9][A-Z0-9_-]{0,63}\z/', $code)) {
             throw new ReadFailure('invalid_input');
         }
-        $record = $this->get('/api/v2/'.$resource.'/'.rawurlencode($code), true)['record'] ?? null;
+        $record = $this->request('/api/v2/'.$resource.'/'.rawurlencode($code), true)['record'] ?? null;
         if (! is_array($record) || ($record['code'] ?? null) !== $code
             || ! is_string($record['name'] ?? null) || $record['name'] === '') {
             throw new ReadFailure('invalid_response');
@@ -134,7 +159,7 @@ final readonly class MockReadClient
         return new Record($record['code'], $record['name']);
     }
 
-    private function get(string $path, bool $authorized, ?string $overrideToken = null): array
+    private function request(string $path, bool $authorized, ?string $overrideToken = null, ?array $post = null): array
     {
         $curl = curl_init($this->baseUrl.$path);
         if ($curl === false) {
@@ -144,10 +169,16 @@ final readonly class MockReadClient
         if ($authorized) {
             $headers[] = 'Authorization: Bearer '.($overrideToken ?? $this->fixtureToken);
         }
+        if ($post !== null) {
+            $headers[] = 'Content-Type: application/json';
+            $headers[] = 'X-Netopenx-Simulation: sqlite-v1';
+        }
         $body = '';
         $tooBig = false;
-        curl_setopt_array($curl, [
-            CURLOPT_HTTPGET => true,
+        $method = $post === null ? [CURLOPT_HTTPGET => true] : [
+            CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($post, JSON_THROW_ON_ERROR),
+        ];
+        curl_setopt_array($curl, $method + [
             CURLOPT_HTTPHEADER => $headers,
             CURLOPT_CONNECTTIMEOUT_MS => 500,
             CURLOPT_TIMEOUT_MS => 1000,

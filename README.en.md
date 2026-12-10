@@ -45,3 +45,5 @@ After both Composer installs, run `php tests/parity.php` from the repo root. The
 [Dealer accounts and pricing guide](docs/en/dealer-and-pricing.md)
 
 [Order risk preview](docs/en/order-risk-preview.md)
+
+[Simulated order admission and reconciliation](docs/en/order-admission.md)

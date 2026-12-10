@@ -51,3 +51,5 @@ Bağımsız örneği kurduktan sonra örneğin `bin/` ve `vendor/` klasörlerini
 [Bayi hesabı ve fiyat rehberi](docs/tr/bayi-ve-fiyat.md)
 
 [Sipariş ön kontrolü](docs/tr/siparis-on-kontrolu.md)
+
+[Sahte ERP sipariş kabulü ve mutabakat](docs/tr/siparis-kabul-ve-mutabakat.md)

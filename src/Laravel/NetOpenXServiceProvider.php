@@ -27,8 +27,9 @@ final class NetOpenXServiceProvider extends ServiceProvider
         }
         $client = fn () => $this->app->make(MockReadClient::class);
         $demoSubject = (string) $this->app['config']->get('netopenx.demo_subject', '');
-        $emit = static function ($command, string $name, array $args) use ($client, $demoSubject): int {
-            [$exit, $result] = ReadCommands::run($client, $name, $args, $demoSubject);
+        $orderLedger = (string) $this->app['config']->get('netopenx.order_ledger', '');
+        $emit = static function ($command, string $name, array $args) use ($client, $demoSubject, $orderLedger): int {
+            [$exit, $result] = ReadCommands::run($client, $name, $args, $demoSubject, $orderLedger);
             $command->getOutput()->writeln(json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                 \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
 
@@ -60,6 +61,15 @@ final class NetOpenXServiceProvider extends ServiceProvider
                 $this->argument('sku'), $this->argument('quantity'), $this->argument('warehouse'),
             ]);
         })->purpose('Preview a mock stock, quote and credit decision without placing an order');
+        Artisan::command('netsis:order:submit {reference} {sku} {quantity} {warehouse} {scenario=normal}', function () use ($emit): int {
+            return $emit($this, 'order:submit', [
+                $this->argument('reference'), $this->argument('sku'), $this->argument('quantity'),
+                $this->argument('warehouse'), $this->argument('scenario'),
+            ]);
+        })->purpose('Commit a fictional order in the explicitly enabled local SQLite fixture');
+        Artisan::command('netsis:order:reconcile {reference}', function () use ($emit): int {
+            return $emit($this, 'order:reconcile', [$this->argument('reference')]);
+        })->purpose('Look up a local simulated order without resending it');
         Artisan::command('netsis:account:show {code}', function () use ($emit): int {
             return $emit($this, 'account:show', [$this->argument('code')]);
         })->purpose('Read a customer/vendor account from the local mock only');
