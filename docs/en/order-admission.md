@@ -20,4 +20,4 @@ php sdk/laravel/test-app/artisan netsis:order:reconcile DEMO-002
 
 An identical retry returns the previously recorded document. A changed payload under the same key conflicts. A response lost after commit remains unknown and is not resubmitted; reconciliation is read-only and checks the ERP instance, account context, external reference and payload fingerprint. Absence is not a safe retry signal. Manual review does not create an ERP document or send a separate approval request.
 
-Run php sdk/conformance/php/admission.php to verify concurrent admission with two HTTP workers sharing the fixture database. Real ERP idempotency and atomic enforcement across all channels remain unverified.
+Real ERP idempotency and atomic enforcement across all channels remain unverified.

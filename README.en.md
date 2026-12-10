@@ -54,7 +54,7 @@ Shared flow: product card, warehouse stock and tier pricing → dealer orders, p
 
 - [HTTP contracts](contracts/v1/) define the shared data formats. Each SDK owns [its examples and tests](sdk/).
 - The [architecture guide](docs/en/gateway-contract.md) explains the read gateway and the separate disposable write lab.
-- The [demo and acceptance guide](docs/en/demo-acceptance.md) documents clean-source setup. [GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) runs native SDK tests, cross-SDK comparison and the Docker dashboard as separate jobs.
+- The [demo and acceptance guide](docs/en/demo-acceptance.md) documents clean-source setup. [GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) runs each SDK’s native tests and the Docker dashboard smoke test as separate jobs.
 
 Run a single SDK’s tests, for example with `bash sdk/ruby/tests/run.sh`. Each SDK owns its own `tests/run.sh` entry point.
 

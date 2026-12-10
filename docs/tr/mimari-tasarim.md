@@ -24,7 +24,6 @@ netopenx-kit/
     go/                      Go istemcisi ve CLI
     ruby/                    Ruby sağlık ve stok örneği
     rust/                    Rust sağlık ve stok örneği
-    conformance/             Ortak doğrulama ve sentetik kabul testleri
 ~~~
 
 Çekirdekte Laravel, `Illuminate`, ORM, MSSQL ve SQLite zorunlu bağımlılığı yok. Çekirdeğin ağ istemcisi PHP/cURL veya Laravel gerektirmeyen bir HTTP istemcisi üzerinden çalışır; ilk geliştirme adımında biri seçilir. Laravel sınıfları yalnızca Laravel içinde yüklenir. Paket kurulduğunda ağ çağrısı, veritabanı yazısı veya arka plan işi başlatılmaz. SQLite ve mock API yalnızca sipariş örneğinde kalır.

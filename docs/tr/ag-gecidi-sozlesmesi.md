@@ -16,10 +16,7 @@ Laravel demosu aynı komutlarla çalışmaya devam eder.
 
 [OpenAPI sözleşmesi](../../contracts/v1/openapi.json) ve
 [beş sentetik örnek](../../contracts/v1/examples.json) birlikte sürümlenir.
-Python ortamında sdk/conformance/requirements.txt bağımlılıklarını kurup
-proje kökünde python sdk/conformance/verify.py çalıştırın. Bu kontrol örnekleri
-ve olumsuz şema vakalarını doğrular. HTTP yetkilendirme, gerçek zamanlı stok
-ve Netsis uyumluluğu test edilmiş sayılmaz.
+Her SDK kendi istemci davranışını kendi testleriyle sınar.
 
 ## Yerel çalıştırma
 
@@ -49,9 +46,6 @@ deposu hassasiyet sınamasıdır; `OFFLINE` veri kaynağı kesintisini gösterir
 `demo-b` aynı kaydı göremez. Bu kimlikler herkesçe bilinen sentetik demo
 değerleridir. Sunucuyu yalnız loopback'e bağlayın. Netsis'e bağlantı yoktur.
 
-Kurulumdan sonra `python sdk/conformance/gateway_e2e.py` HTTP'yi ve dört
-istemciyi aynı örneklerle sınar. Test kendi geçici portunu seçer.
-
 ## Go istemcisi
 
 [Go modülü ve örnek CLI](../../sdk/go/README.md) PHP veya Node paketlerinin
@@ -59,9 +53,7 @@ içine eklenmedi. Go 1.25+ ile `sdk/go` klasöründe
 `go run ./cmd/netopenx-gateway stock DEMO-SKU W1` çalıştırın. Aynı yerel
 sunucu ve ortam değişkenleri geçerlidir. Miktar Go tarafında da metindir.
 
-Ortak HTTP sınamasına Go'yu eklemek için proje kökünde
-`python sdk/conformance/gateway_e2e.py --with-go` çalıştırın. Go modülünün
-altında `go test ./...` istemcinin kendi testlerini çalıştırır.
+`bash sdk/go/tests/run.sh` komutunu repo kökünde çalıştırarak Go testlerini çalıştır.
 
 ## Ürün kartı ve bayiye özel fiyat
 
@@ -83,10 +75,7 @@ Fiyat okuması şimdilik 1–1.000.000 arası tam adet alır. Örnekte bayi A i�
 metindir. Geçerli fiyat yoksa/ürün kapsam dışındaysa 404, fiyat kaynağı
 doğrulanamıyorsa 503 döner. Fiyat sonucu sipariş izni değildir.
 
-Bu okumalar düz PHP, Laravel, Node.js ve Go istemcilerinde desteklenir.
-[Node.js hızlı başlangıcı](../../sdk/node/README.md) JavaScript ve TypeScript
-için aynı npm paketini kullanır. Beş örneği birlikte test etmek için:
-`python sdk/conformance/catalog_e2e.py --with-go`.
+Bu işlemler SDK’ların [kendi demolarında](../../README.md#kendi-sdknla-dene) çalıştırılabilir.
 
 ## Bayi siparişlerini okuma
 

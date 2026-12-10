@@ -50,4 +50,4 @@ returns the original result, while changed contents return `conflict`.
 
 The JavaScript and TypeScript entry point is
 `@kefyusuf/netopenx-gateway/order-lab` in the same local private package.
-Nothing is published. Test with `python sdk/conformance/order_lab_e2e.py`.
+Nothing is published. Run the Node.js SDK tests with `bash sdk/node/tests/run.sh`.

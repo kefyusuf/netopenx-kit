@@ -28,4 +28,3 @@ php sdk/laravel/test-app/artisan netsis:order:reconcile DEMO-002
 
 - Aktarım defteri yerel güvence, ERP kaydı ve kredi/stoğu güncelleyen işlem ise ayrı ve belirleyici kayıttır. Entegrasyon iki ayrı HTTP sunucusu kullansa bile ERP dosyası ortaktır.
 - Kayıp yanıt, ERP kaydı bulunamaması, limit ret, inceleme ve stok ret durumları ayrıdır. Bir üretim sisteminde birden fazla satış kanalı, dış sipariş anahtarı, yerleşik risk kuralları ve kayıt anındaki bağlayıcı denetim ayrıca doğrulanmalıdır.
-- İki bağımlılık kurulumu sonrasında php sdk/conformance/php/admission.php komutu iki yerel ERP sürecinde senaryoları çalıştırır. Daha eski salt-okunur ön kontrol ve sipariş örneği ayrı test edilir.
