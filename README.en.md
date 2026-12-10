@@ -11,7 +11,13 @@
 
 All runtime code, examples, test runners, and local simulators live under `sdk/`. Composer packages live separately in `sdk/php` and `sdk/laravel`; there is no root Composer package.
 
-Each SDK has its own `examples/` and `tests/` directories. Shared HTTP contract checks are in `sdk/conformance/`.
+## Run the dashboard in Docker
+
+From the repository root, run `docker compose up --build`, then open
+`http://127.0.0.1:8780`. The demo exposes only the dashboard on loopback;
+the order-writing lab and optional credit preview are off. The SDKs below
+also run directly without Docker. Each has its own `examples/` and `tests/`
+directories; shared wire-contract checks are in `sdk/conformance/`.
 
 ## Standalone PHP
 

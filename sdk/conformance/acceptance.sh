@@ -33,6 +33,7 @@ python sdk/conformance/order_lab_e2e.py
 python sdk/conformance/dealer_insights_e2e.py --go-cli "$work/go-gateway"
 
 npm --prefix sdk/node test
+node --test sdk/node/tests/docker-demo.test.mjs
 tsc --noEmit --strict --module nodenext --target es2022 sdk/conformance/node-types.mts sdk/conformance/node-order-types.mts
 mkdir "$work/npm-consumer"
 root="$PWD"

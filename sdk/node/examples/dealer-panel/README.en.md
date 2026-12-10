@@ -6,6 +6,18 @@ See warehouse stock, the **unit price** at two quantities for the same
 product, and read-only dealer orders. The page uses no frontend framework or browser JavaScript. A
 Node.js server renders HTML from the local fixture via the shared SDK.
 
+## Docker quickstart
+
+From the repository root, run `docker compose up --build` and open
+`http://127.0.0.1:8780`. Use Docker Engine 28+ and the Compose plugin.
+PHP and Node.js run inside the container; no SDK runtime is needed on the
+host. Only the read-only panel is published to loopback. The credit preview
+and order-writing lab stay disabled. Stop with `docker compose down`.
+
+Optional real-container smoke test, when port 8780 is free:
+`bash sdk/node/tests/docker-smoke.sh`. See
+[Docker loopback port publishing](https://docs.docker.com/engine/network/port-publishing/).
+
 ## Run
 
 Requires Node.js 24+ and PHP 8.3+ CLI. No npm or Composer installation is
