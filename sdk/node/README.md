@@ -1,5 +1,7 @@
 # NetOpenX Kit for Node.js
 
+[Browser-based dealer dashboard demo](../../examples/node-dealer-panel/README.en.md)
+
 One ESM package for JavaScript and TypeScript. From Node.js 24+, read product
 cards, warehouse stock and dealer-scoped prices from the local demo gateway.
 The package uses Node's standard library and ships TypeScript declarations.
