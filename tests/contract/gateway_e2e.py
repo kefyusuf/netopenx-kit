@@ -1,9 +1,12 @@
 """Run the same gateway contract through the real HTTP and all demo CLIs."""
+import argparse
 import json
 import os
 import socket
 import subprocess
 import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -27,7 +30,7 @@ def http(base, path, token, method="GET"):
             return res.code, json.load(res)
 
 
-def main():
+def main(clients):
     run()
     cases = load(CONTRACT / "examples.json")
     tokens = {"scopeDenied": "demo-b", "health": "", "stock": "demo-a",
@@ -59,7 +62,7 @@ def main():
             assert http(base, case["template"].format(**case.get("path", {})), token) == (
                 case["status"], case["response"]
             ), ident
-            for cmd in CLIENTS:
+            for cmd in clients:
                 proc = subprocess.run(
                     [*cmd, "stock" if args else "health", *args], cwd=ROOT,
                     env={**os.environ, "NETOPENX_GATEWAY_URL": base, "NETOPENX_GATEWAY_TOKEN": token},
@@ -67,14 +70,14 @@ def main():
                 )
                 assert proc.returncode == (0 if case["status"] == 200 else 2), (ident, cmd, proc.stdout, proc.stderr)
                 assert json.loads(proc.stdout) == case["response"], (ident, cmd, proc.stdout)
-            print("PASS HTTP and four clients:", ident)
+            print(f"PASS HTTP and {len(clients)} clients:", ident)
         path = "/v1/catalog/items/DEMO-SKU/warehouses/W1/stock"
         assert http(base, path, "") == (401, {"code": "unauthenticated"})
         assert http(base, path, "demo-b") == http(base, path.replace("DEMO-SKU", "MISSING"), "demo-b")
         assert http(base, path, "demo-a", "POST") == (405, {"code": "method_not_allowed"})
         assert http(base, path + "?dealer=DEMO-B", "demo-a") == (400, {"code": "invalid_input"})
         print("PASS missing auth, unknown/foreign parity, write blocked, caller scope rejected")
-        for cmd in CLIENTS:
+        for cmd in clients:
             for url, token, args, expected in (
                 ("http://example.invalid:8747", "", ["health"], "invalid_config"),
                 (base, "", ["stock", "DEMO-SKU", "W1"], "unauthenticated"),
@@ -91,4 +94,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--with-go", action="store_true", help="also compile and run the Go CLI")
+    if parser.parse_args().with_go:
+        with TemporaryDirectory(prefix="netopenx-go-") as temp:
+            name = "netopenx-gateway.exe" if os.name == "nt" else "netopenx-gateway"
+            binary = Path(temp) / name
+            subprocess.run(["go", "build", "-o", str(binary), "./cmd/netopenx-gateway"],
+                           cwd=ROOT / "sdk" / "go", check=True, timeout=180)
+            main([*CLIENTS, [str(binary)]])
+    else:
+        main(CLIENTS)

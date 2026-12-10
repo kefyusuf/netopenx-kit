@@ -48,3 +48,14 @@ fictional credentials; bind to loopback only. The fixture never calls Netsis.
 
 After setup, run python tests/contract/gateway_e2e.py to check HTTP and all
 four clients with the golden cases. The runner selects its own temporary port.
+
+## Go client
+
+The [independent Go module and CLI](../../sdk/go/README.md) share the same
+gateway and environment variables. On Go 1.25+, run
+`go run ./cmd/netopenx-gateway stock DEMO-SKU W1` from `sdk/go`.
+The amount stays a string in Go as well.
+
+Run `python tests/contract/gateway_e2e.py --with-go` from the repository
+root to include Go in the shared tests, and `go test ./...` from `sdk/go`
+for the Go-specific checks.
