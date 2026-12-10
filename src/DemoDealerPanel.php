@@ -102,6 +102,32 @@ final readonly class DemoDealerPanel
         ]);
     }
 
+    public function topProducts(string $from, string $to, string $limit = '10'): array
+    {
+        [$from, $to] = self::period($from, $to);
+        if (!preg_match('/\A[1-9][0-9]?\z/', $limit) || (int) $limit > 50) {
+            throw new ReadFailure('invalid_input');
+        }
+        $bySku = [];
+        foreach (DemoPanelData::sales($this->dealer->accountCode) as $row) {
+            if ($row['date'] < $from || $row['date'] > $to
+                || !in_array($row['kind'], ['invoice', 'return'], true)) {
+                continue;
+            }
+            $sku = $row['sku'];
+            $bySku[$sku] ??= ['sku' => $sku, 'base_unit' => $row['base_unit'], 'net_base_milli' => 0];
+            $baseQuantity = $row['quantity_milli'] * $row['base_units_per_sale_unit'];
+            $bySku[$sku]['net_base_milli'] += $row['kind'] === 'return' ? -$baseQuantity : $baseQuantity;
+        }
+        $products = array_values(array_filter($bySku, static fn (array $p): bool => $p['net_base_milli'] > 0));
+        usort($products, static fn (array $a, array $b): int =>
+            ($b['net_base_milli'] <=> $a['net_base_milli']) ?: strcmp($a['sku'], $b['sku']));
+        return $this->success([
+            'from' => $from, 'to' => $to, 'basis' => 'net_invoiced_base_quantity',
+            'products' => array_slice($products, 0, (int) $limit),
+        ]);
+    }
+
     private static function currency(string $currency): void
     {
         if (!in_array($currency, ['TRY', 'USD'], true)) {
