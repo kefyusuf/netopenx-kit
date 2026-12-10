@@ -1,3 +1,3 @@
-module github.com/kefyusuf/netopenx-php/sdk/go
+module github.com/kefyusuf/netopenx-kit/sdk/go
 
 go 1.25

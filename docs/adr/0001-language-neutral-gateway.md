@@ -1,16 +1,14 @@
 # ADR 0001: A language-neutral NetOpenX gateway
 
-Status: proposed in M0.
+Status: accepted for the local demo.
 
 ## Decision
 
 Evolve the existing repository in place. Keep its private visibility, Git
 history, issues, PRs, Composer identity and runnable PHP/Laravel demo.
-Do not move packages during M0. After a second runtime passes the same
-gateway scenarios, consider a repository-only rename to a language-neutral
-name (candidate: netopenx-kit). Check name availability, remotes, badges,
-CI and installation references before renaming. Package names and published
-versions are a separate decision.
+Do not move packages during M0. The repository name is netopenx-kit. The Go module follows the current
+repository path before its first publication. Composer and npm package names
+are unchanged; publishing packages is a separate decision.
 
 Define a consumer-facing HTTP/JSON contract independently of Logo's raw
 REST payloads. A gateway installed in the customer's network owns ERP

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	gateway "github.com/kefyusuf/netopenx-php/sdk/go"
+	gateway "github.com/kefyusuf/netopenx-kit/sdk/go"
 )
 
 func main() {
