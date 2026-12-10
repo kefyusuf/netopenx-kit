@@ -1,0 +1,14 @@
+{
+  "name": "kefyusuf/netopenx-php",
+  "description": "NetOpenX-style read client with standalone PHP and optional Laravel integration",
+  "type": "library",
+  "version": "0.2.0-alpha.1",
+  "require": {
+    "php": "^8.3",
+    "ext-curl": "*"
+  },
+  "autoload": {"psr-4": {"Kefyusuf\\NetOpenX\\": "src/"}},
+  "extra": {"laravel": {"providers": ["Kefyusuf\\NetOpenX\\Laravel\\NetOpenXServiceProvider"]}},
+  "config": {"platform": {"php": "8.3.0"}},
+  "suggest": {"laravel/framework": "Optional: auto-discovered adapter for Laravel 13"}
+}

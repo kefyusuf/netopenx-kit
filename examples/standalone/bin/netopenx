@@ -1,0 +1,25 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+use Kefyusuf\NetOpenX\MockReadClient;
+use Kefyusuf\NetOpenX\ReadCommands;
+
+$autoload = dirname(__DIR__).'/vendor/autoload.php';
+if (! is_file($autoload)) {
+    fwrite(STDERR, "Install this example's Composer dependencies first.\n");
+    exit(1);
+}
+require $autoload;
+$url = getenv('NETOPENX_MOCK_URL');
+$token = getenv('NETOPENX_MOCK_TOKEN');
+[$exit, $result] = ReadCommands::run(
+    static fn () => new MockReadClient(
+        $url === false ? 'http://127.0.0.1:8746' : $url,
+        $token === false ? 'local-read-demo' : $token,
+    ),
+    $argv[1] ?? '',
+    array_slice($argv, 2),
+);
+echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR).PHP_EOL;
+exit($exit);

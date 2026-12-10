@@ -1,0 +1,7 @@
+{
+  "order_id": "SHOP-1002",
+  "customer_code": "C-DEMO",
+  "lines": [
+    {"sku": "SKU-DEMO-1", "quantity": 1, "unit_price_kurus": 12500}
+  ]
+}

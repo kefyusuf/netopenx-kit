@@ -1,0 +1,66 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "da49a8f2b207d9d17c665eab94b2de7f",
+    "packages": [
+        {
+            "name": "kefyusuf/netopenx-php",
+            "version": "0.2.0-alpha.1",
+            "dist": {
+                "type": "path",
+                "url": "../..",
+                "reference": "60143428ed3ef4080e4560e7680cc9cc96744abd"
+            },
+            "require": {
+                "ext-curl": "*",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "laravel/framework": "^13.0"
+            },
+            "suggest": {
+                "laravel/framework": "Optional: auto-discovered adapter for Laravel 13"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Kefyusuf\\NetOpenX\\Laravel\\NetOpenXServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Kefyusuf\\NetOpenX\\": "src/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "@php tests/parity.php"
+                ]
+            },
+            "description": "NetOpenX-style read client with standalone PHP and optional Laravel integration",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {
+        "kefyusuf/netopenx-php": 15
+    },
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {},
+    "platform-dev": {},
+    "platform-overrides": {
+        "php": "8.3.0"
+    },
+    "plugin-api-version": "2.11.0"
+}

@@ -1,0 +1,5 @@
+vendor/
+.env
+*.sqlite
+*.sqlite-*
+/tests/laravel/bootstrap/cache/*.php

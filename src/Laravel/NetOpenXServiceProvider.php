@@ -1,0 +1,47 @@
+<?php
+declare(strict_types=1);
+
+namespace Kefyusuf\NetOpenX\Laravel;
+
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\ServiceProvider;
+use Kefyusuf\NetOpenX\MockReadClient;
+use Kefyusuf\NetOpenX\ReadCommands;
+
+final class NetOpenXServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/../../config/netopenx.php', 'netopenx');
+
+        $this->app->bind(MockReadClient::class, static fn ($app) => new MockReadClient(
+            (string) $app['config']->get('netopenx.mock_url'),
+            (string) $app['config']->get('netopenx.mock_token'),
+        ));
+    }
+
+    public function boot(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+        $client = fn () => $this->app->make(MockReadClient::class);
+        $emit = static function ($command, string $name, array $args) use ($client): int {
+            [$exit, $result] = ReadCommands::run($client, $name, $args);
+            $command->getOutput()->writeln(json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
+
+            return $exit;
+        };
+
+        Artisan::command('netsis:doctor', function () use ($emit): int {
+            return $emit($this, 'doctor', []);
+        })->purpose('Check the local mock connection and protected read');
+        Artisan::command('netsis:item:show {code}', function () use ($emit): int {
+            return $emit($this, 'item:show', [$this->argument('code')]);
+        })->purpose('Read an item card from the local mock only');
+        Artisan::command('netsis:account:show {code}', function () use ($emit): int {
+            return $emit($this, 'account:show', [$this->argument('code')]);
+        })->purpose('Read a customer/vendor account from the local mock only');
+    }
+}
