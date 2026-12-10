@@ -1,10 +1,12 @@
-# NetOpenX Kit · PHP, Laravel, Node.js and Go
+# NetOpenX Kit · PHP, Laravel, Node.js, Go and Ruby
 
 [Türkçe](README.md)
 
 **v0.2.0-alpha.1:** Local simulated ERP only. Real authentication, field mapping and production reads/writes are not implemented. This is not an official Logo Yazılım package.
 
 [Node.js / JavaScript / TypeScript quickstart](sdk/node/README.md) · [Node.js dealer dashboard demo](examples/node-dealer-panel/README.en.md) · [Node.js synthetic order lab](examples/node-order-lab/README.en.md)
+
+[Ruby stock read example](sdk/ruby/README.md)
 
 ## Standalone PHP
 
