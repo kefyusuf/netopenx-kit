@@ -20,11 +20,14 @@ Open [localhost:8780](http://127.0.0.1:8780) to see two price tiers for the same
 
 ## Try your SDK
 
-From the checkout, start the shared synthetic services in one terminal:
+From the checkout, start the shared synthetic services with Docker. This command also works in PowerShell and does not require PHP on the host:
 
 ~~~sh
-bash sdk/php/services/local-fixtures.sh
+docker compose -f compose.fixtures.yaml up --build -d --wait
 ~~~
+
+[Native startup, shutdown, and simulated orders](docs/en/local-fixtures.md).
+Each SDK still needs its own runtime; Docker runs the shared services.
 
 In a second terminal at the repository root:
 
@@ -54,7 +57,7 @@ Shared flow: product card, warehouse stock and tier pricing → dealer orders, p
 
 - [HTTP contracts](contracts/v1/) define the shared data formats. Each SDK owns [its examples and tests](sdk/).
 - The [architecture guide](docs/en/gateway-contract.md) explains the read gateway and the separate disposable write lab.
-- The [demo and acceptance guide](docs/en/demo-acceptance.md) documents clean-source setup. [GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) runs each SDK’s native tests and the Docker dashboard smoke test as separate jobs.
+- The [demo and acceptance guide](docs/en/demo-acceptance.md) documents clean-source setup. [GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) runs each SDK’s native tests and the Docker dashboard and SDK fixture smoke tests as separate jobs.
 
 Run a single SDK’s tests, for example with `bash sdk/ruby/tests/run.sh`. Each SDK owns its own `tests/run.sh` entry point.
 

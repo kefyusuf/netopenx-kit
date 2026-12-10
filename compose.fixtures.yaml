@@ -1,0 +1,30 @@
+name: netopenx-sdk-fixtures
+
+services:
+  fixtures: &fixture
+    build:
+      context: sdk/php
+      dockerfile: services/docker/Dockerfile
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    ports:
+      - "127.0.0.1:8747:8757"
+    healthcheck: &healthcheck
+      test: ["CMD", "bash", "services/docker/health.sh", "8757", "8747", "/v1/dealer/profile"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  order-lab:
+    <<: *fixture
+    profiles: [orders]
+    command: ["--order-lab"]
+    ports:
+      - "127.0.0.1:8748:8758"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "bash", "services/docker/health.sh", "8758", "8748", "/v1/simulation/orders/DOCKER-HEALTH"]

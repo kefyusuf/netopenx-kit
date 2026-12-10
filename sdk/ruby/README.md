@@ -7,10 +7,10 @@ Gereksinim: Ruby 3.3. Gerçek Netsis’e bağlanmaz.
 
 ## Yerel örneği çalıştır
 
-İlk terminalde [ortak servisi](../../docs/tr/yerel-fixture.md) başlat:
+İlk terminalde [ortak servisi Docker veya Bash ile](../../docs/tr/yerel-fixture.md) başlat. PHP kurmadan çalıştırmak için repo kökünden:
 
 ~~~sh
-bash sdk/php/services/local-fixtures.sh
+docker compose -f compose.fixtures.yaml up --build -d --wait
 ~~~
 
 Repo kökünde ikinci terminal:
@@ -26,8 +26,8 @@ ruby sdk/ruby/examples/demo.rb profile
 ruby sdk/ruby/examples/demo.rb credit-preview DEMO-SKU 5 W1
 ~~~
 
-Sipariş ve mutabakat için ilk terminalde servisi durdurup
-`bash sdk/php/services/local-fixtures.sh --order-lab` ile yeniden başlat:
+Sipariş ve mutabakat için Docker’da `orders` profilini aç veya Docker’sız
+başlatıcıda `--order-lab` kullan. [Başlatma komutları](../../docs/tr/yerel-fixture.md#isteğe-bağlı-sipariş-simülasyonu):
 
 ~~~sh
 export NETOPENX_ORDER_LAB_URL=http://127.0.0.1:8748 NETOPENX_ORDER_LAB_TOKEN=demo-a
