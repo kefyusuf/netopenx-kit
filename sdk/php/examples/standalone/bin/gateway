@@ -4,6 +4,7 @@ declare(strict_types=1);
 require dirname(__DIR__).'/vendor/autoload.php';
 [$exit, $body] = \Kefyusuf\NetOpenX\GatewayCommands::run(
     array_slice($argv, 1), (string) getenv('NETOPENX_GATEWAY_URL'), (string) getenv('NETOPENX_GATEWAY_TOKEN'),
+    (string) getenv('NETOPENX_ORDER_LAB_URL'), (string) getenv('NETOPENX_ORDER_LAB_TOKEN'),
 );
 echo json_encode($body, JSON_THROW_ON_ERROR).PHP_EOL;
 exit($exit);

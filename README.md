@@ -2,13 +2,13 @@
 
 [English](README.en.md) · [![Synthetic acceptance](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml/badge.svg?branch=main)](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) · [MIT](LICENSE)
 
-Logo Netsis entegrasyon akışlarını öğrenmek için çok dilli yerel demo: katalog, depo stoku, bayi fiyatı, bayi paneli ve sipariş aktarımı.
+Logo Netsis entegrasyonu geliştiren ekipler için yerel bir referans proje. Bayi portalının stok, fiyat, cari ve sipariş akışlarını kendi dilinde dene; gerçek ERP’ye erişim veya müşteri verisi gerekmez.
 
-**v0.2.0-alpha.1 · Sentetik veri.** Yalnızca yerel simülatörle çalışır. Gerçek Netsis kimlik doğrulaması, alan eşlemesi ve canlı okuma/yazma henüz yok. Logo Yazılım’ın resmî paketi değildir.
+**Alfa · Sentetik ERP.** Gerçek Netsis oturumu, alan eşlemesi ve canlı okuma/yazma desteklenmiyor. Logo Yazılım’ın resmî ürünü değildir. [Gerçek REST doğrulamasını takip et (#10)](https://github.com/kefyusuf/netopenx-kit/issues/10).
 
-## Bayi panelini Docker ile aç
+## Hızlı başlangıç
 
-Git, Docker Engine 28+ ve Compose eklentisi gerekir. Makineye PHP veya Node.js kurman gerekmez.
+Git, Docker Engine 28+ ve Compose ile paneli aç:
 
 ~~~sh
 git clone https://github.com/kefyusuf/netopenx-kit.git
@@ -16,21 +16,33 @@ cd netopenx-kit
 docker compose up --build
 ~~~
 
-[http://127.0.0.1:8780](http://127.0.0.1:8780) adresini aç. Örnek depo stokunu, iki farklı miktar için birim fiyatı ve bekleyen bayi siparişini görebilirsin. Panel salt okunur; sipariş yazma ve isteğe bağlı limit ön kontrolü kapalıdır. Durdurmak için ikinci terminalde, aynı klasörden `docker compose down` çalıştır.
+[localhost:8780](http://127.0.0.1:8780) adresinde aynı ürün için iki adet kademesinin birim fiyatını, bekleyen siparişi ve cari hareketleri görürsün. Panel salt okunurdur; yazma simülatörü ayrı çalışır. Durdurmak için `docker compose down` kullan.
 
-## Docker olmadan bir SDK dene
+## Kendi SDK’nla dene
 
-| SDK | Sentetik demoda neler var? |
-| --- | --- |
-| [Node.js · JavaScript ve TypeScript](sdk/node/README.tr.md) | Katalog, stok, fiyat, beş bayi okuması ve ayrı profil/limit ile sipariş demoları |
-| [PHP](sdk/php/README.md) · [Laravel](sdk/laravel/README.md) | Katalog, stok, fiyat, bayi okumaları, profil/limit ve sipariş simülasyonu |
-| [Go](sdk/go/README.md) | Katalog, stok, fiyat ve beş bayi okuması |
-| [Ruby](sdk/ruby/README.md) · [Rust](sdk/rust/README.md) | Sağlık ve depo stoku |
+Her satır gerçek bir örneği çalıştırır. Repo kökünden başla. Ortak fixture için Python 3.12 ve PHP 8.4 CLI (cURL, PDO SQLite, mbstring) gerekir. Composer kurulumu ve her dilin ek gereksinimleri uygulama rehberinde.
 
-[Demo kapsamı ve kabul testleri](docs/tr/demo-kabul.md) · [Sentetik sipariş ve mutabakat](sdk/node/examples/order-lab/README.md)
+| SDK | Aynı senaryoları çalıştır | Kullanım rehberi |
+| --- | --- | --- |
+| PHP | `python sdk/conformance/demo_parity.py php` | [PHP CLI](sdk/php/README.md) |
+| Laravel | `python sdk/conformance/demo_parity.py laravel` | [Artisan](sdk/laravel/README.md) |
+| Node.js, JavaScript / TypeScript | `python sdk/conformance/demo_parity.py node-js node-ts` | [Node.js](sdk/node/README.tr.md) |
+| Go | `python sdk/conformance/demo_parity.py go` | [Go](sdk/go/README.md) |
+| Ruby | `python sdk/conformance/demo_parity.py ruby` | [Ruby](sdk/ruby/README.md) |
+| Rust | `python sdk/conformance/demo_parity.py rust` | [Rust](sdk/rust/README.md) |
 
-Her SDK kendi `examples/` ve `tests/` klasörüne sahip. Ortak HTTP davranış testleri `sdk/conformance/` altında. PHP ve Laravel ayrı Composer paketleri; örnekler bu repodan kurulur.
+Senaryoların JSON çıktısını görmek için komuta `--show-results` ekle.
 
-## Doğrulama
+Ortak akış: ürün kartı, depo stoku ve kademeli fiyat → bayi siparişleri, bekleyen onay, cari hareketler, vadesi gelmemiş evrak ve en çok alınan ürünler → bayi profili ve limit ön kontrolü → sipariş aktarımı, tekrar önleme ve kayıp yanıt sonrası mutabakat. Örneğin limit yetersizken sipariş belgesi oluşmadığı, yanıt kaybolduğunda ise ikinci yazma yapmadan belgenin bulunduğu kontrol edilir.
 
-[GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) SDK kabul ve Docker panel testlerini sentetik veriyle çalıştırır. Gerçek Netsis uyumluluğu [ayrı test firması doğrulamasında](https://github.com/kefyusuf/netopenx-kit/issues/10) takip edilir.
+## Mimari ve doğrulama
+
+- [HTTP sözleşmeleri](contracts/v1/) ortak veri biçimlerini tanımlar. Her SDK’nın [kendi örnekleri ve testleri](sdk/) vardır.
+- [Mimari rehber](docs/tr/ag-gecidi-sozlesmesi.md) okuma servisiyle ayrı, geçici yazma simülatörünün sınırlarını açıklar.
+- [Demo senaryoları ve kabul testi](docs/tr/demo-kabul.md) temiz kurulum adımlarını gösterir. [GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) bunları ve Docker panelini çalıştırır.
+
+## Katkı ve lisans
+
+[Katkı rehberi](CONTRIBUTING.md) · [Hata bildir](https://github.com/kefyusuf/netopenx-kit/issues) · [MIT lisansı](LICENSE)
+
+Hata raporuna çalıştırdığın komutu, SDK ve sürümünü, beklenen ve gözlenen sonucu ekle. Müşteri verisi, ERP adresi ve erişim bilgisi paylaşma.

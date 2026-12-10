@@ -15,6 +15,7 @@ trap 'rm -rf -- "$work"' EXIT
 for dir in sdk/php/examples/standalone sdk/laravel/test-app sdk/laravel/examples/order-transfer; do
     composer install --working-dir="$dir" --no-interaction --no-progress --prefer-dist
 done
+php sdk/php/tests/fixture-consumer.php
 php sdk/laravel/tests/provider.php
 for test in sdk parity panel-orders panel-finance panel-ranking admission; do
     php "sdk/php/tests/$test.php"
@@ -54,5 +55,7 @@ cargo fmt --manifest-path sdk/rust/Cargo.toml --check
 cargo test --locked --manifest-path sdk/rust/Cargo.toml --target-dir "$work/rust"
 cargo build --locked --manifest-path sdk/rust/Cargo.toml --target-dir "$work/rust"
 python sdk/conformance/runtime_stock_e2e.py "$work/rust/debug/netopenx-kit-rust"
+
+python sdk/conformance/demo_parity.py all
 
 printf '%s\n' 'PASS: full synthetic demo acceptance'

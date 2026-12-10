@@ -5,6 +5,7 @@ namespace Kefyusuf\NetOpenX\Laravel;
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\ServiceProvider;
+use Kefyusuf\NetOpenX\GatewayCommands;
 use Kefyusuf\NetOpenX\MockReadClient;
 use Kefyusuf\NetOpenX\ReadCommands;
 
@@ -43,13 +44,29 @@ final class NetOpenXServiceProvider extends ServiceProvider
                     $args[] = $this->argument($name);
                 }
             }
-            [$exit, $body] = \Kefyusuf\NetOpenX\GatewayCommands::run(
+            [$exit, $body] = GatewayCommands::run(
                 $args, (string) getenv('NETOPENX_GATEWAY_URL'), (string) getenv('NETOPENX_GATEWAY_TOKEN'),
             );
             $this->getOutput()->writeln(json_encode($body, JSON_THROW_ON_ERROR),
                 \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
             return $exit;
         })->purpose('Read from the loopback-only integration gateway');
+
+        $demoSignature = 'netsis:demo {operation : health, catalog, stock, price, orders, insights, profile, credit-preview, submit, reconcile}'
+            .' {values?* : Positional values for the operation}';
+        Artisan::command($demoSignature, function (): int {
+            $config = $this->getLaravel()['config'];
+            [$exit, $body] = GatewayCommands::run(
+                [$this->argument('operation'), ...$this->argument('values')],
+                (string) $config->get('netopenx.gateway_url'),
+                (string) $config->get('netopenx.gateway_token'),
+                (string) $config->get('netopenx.order_lab_url'),
+                (string) $config->get('netopenx.order_lab_token'),
+            );
+            $this->getOutput()->writeln(json_encode($body, JSON_THROW_ON_ERROR),
+                \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
+            return $exit;
+        })->purpose('Read the loopback fixture gateway or use the separate synthetic order lab');
 
         Artisan::command('netsis:doctor', function () use ($emit): int {
             return $emit($this, 'doctor', []);

@@ -6,12 +6,16 @@ namespace Kefyusuf\NetOpenX;
 /** Loopback-only HTTP consumer of the demo gateway. */
 final readonly class LocalGatewayClient
 {
-    public function __construct(private string $baseUrl, private string $token = '')
+    private const NONNEGATIVE = '/\A(?:0|[1-9][0-9]{0,17})\z/';
+    private const SIGNED = '/\A(?:0|-?[1-9][0-9]{0,17})\z/';
+    private const POSITIVE = '/\A[1-9][0-9]{0,17}\z/';
+    private const APPROVALS = ['pending', 'approved', 'rejected'];
+
+    private LocalJsonTransport $transport;
+
+    public function __construct(string $baseUrl, string $token = '')
     {
-        if (!preg_match('~\Ahttp://127\.0\.0\.1:([1-9][0-9]{0,4})\z~', $baseUrl, $p)
-            || (int) $p[1] > 65535 || !preg_match('/\A[A-Za-z0-9_-]{0,64}\z/', $token)) {
-            throw new ReadFailure('invalid_config');
-        }
+        $this->transport = new LocalJsonTransport($baseUrl, $token);
     }
 
     public function health(): array
@@ -79,7 +83,7 @@ final readonly class LocalGatewayClient
         $until = $body['valid_until'] ?? null;
         if (count($body) !== 10 || ($body['sku'] ?? null) !== $sku || ($body['quantity'] ?? null) !== $quantity
             || !is_int($minimum) || $minimum < 1 || $minimum > $quantity || !self::code($body['unit'] ?? null)
-            || !is_string($amount) || !preg_match('/\A(?:0|[1-9][0-9]{0,17})\z/', $amount)
+            || !self::matches($amount, self::NONNEGATIVE)
             || !is_string($currency) || !preg_match('/\A[A-Z]{3}\z/', $currency)
             || !is_int($vat) || $vat < 0 || $vat > 10000 || !is_bool($body['vat_included'] ?? null)
             || !self::timestamp($effective) || !self::timestamp($until) || $effective >= $until) {
@@ -90,6 +94,134 @@ final readonly class LocalGatewayClient
             throw new ReadFailure('not_found');
         }
         return $body;
+    }
+
+    public function orders(string $from, string $to, string $approval = 'all'): array
+    {
+        self::validatePeriod($from, $to);
+        if ($approval !== 'all' && !in_array($approval, self::APPROVALS, true)) {
+            throw new ReadFailure('invalid_input');
+        }
+        $body = $this->get("/v1/dealer/orders/$from/$to/$approval", true);
+        if (count($body) !== 1 || !is_array($body['orders'] ?? null)) {
+            throw new ReadFailure('invalid_response');
+        }
+        $seen = [];
+        $previous = null;
+        foreach ($body['orders'] as $order) {
+            if (!$order instanceof \stdClass || count((array) $order) !== 5
+                || !self::code($order->reference ?? null) || !self::date($order->date ?? null)
+                || $order->date < $from || $order->date > $to
+                || !in_array($order->portal_approval ?? null, self::APPROVALS, true)
+                || !in_array($order->erp_approval ?? null, ['not_submitted', ...self::APPROVALS], true)
+                || !in_array($order->fulfillment ?? null, ['not_started', 'partial', 'delivered'], true)
+                || ($approval !== 'all' && $order->portal_approval !== $approval)) {
+                throw new ReadFailure('invalid_response');
+            }
+            $key = $order->date.'/'.$order->reference;
+            if (isset($seen[$order->reference]) || ($previous !== null && strcmp($key, $previous) >= 0)) {
+                throw new ReadFailure('invalid_response');
+            }
+            $seen[$order->reference] = true;
+            $previous = $key;
+        }
+        return $body;
+    }
+
+    public function insights(string $from, string $to, string $currency): array
+    {
+        self::validatePeriod($from, $to);
+        if (!in_array($currency, ['TRY', 'USD'], true)) {
+            throw new ReadFailure('invalid_input');
+        }
+        $body = $this->get("/v1/dealer/insights/$from/$to/$currency", true);
+        if (count($body) !== 9 || ($body['currency'] ?? null) !== $currency
+            || ($body['from'] ?? null) !== $from || ($body['to'] ?? null) !== $to
+            || !self::matches($body['opening_minor'] ?? null, self::SIGNED)
+            || !self::matches($body['closing_minor'] ?? null, self::SIGNED)
+            || !self::matches($body['total_open_minor'] ?? null, self::NONNEGATIVE)
+            || !is_array($body['movements'] ?? null) || !is_array($body['open_documents'] ?? null)
+            || !is_array($body['top_products'] ?? null) || count($body['top_products']) > 5) {
+            throw new ReadFailure('invalid_response');
+        }
+        foreach ($body['movements'] as $row) {
+            if (!$row instanceof \stdClass || count((array) $row) !== 5 || !self::code($row->document ?? null)
+                || !self::date($row->date ?? null) || $row->date < $from || $row->date > $to
+                || !self::matches($row->debit_minor ?? null, self::NONNEGATIVE)
+                || !self::matches($row->credit_minor ?? null, self::NONNEGATIVE)
+                || !self::matches($row->balance_minor ?? null, self::SIGNED)) {
+                throw new ReadFailure('invalid_response');
+            }
+        }
+        foreach ($body['open_documents'] as $row) {
+            if (!$row instanceof \stdClass || count((array) $row) !== 3 || !self::code($row->document ?? null)
+                || !self::date($row->due_date ?? null) || $row->due_date <= $to
+                || !self::matches($row->open_minor ?? null, self::POSITIVE)) {
+                throw new ReadFailure('invalid_response');
+            }
+        }
+        foreach ($body['top_products'] as $row) {
+            if (!$row instanceof \stdClass || count((array) $row) !== 3
+                || !self::code($row->sku ?? null) || !self::code($row->base_unit ?? null)
+                || !self::matches($row->net_base_milli ?? null, self::POSITIVE)) {
+                throw new ReadFailure('invalid_response');
+            }
+        }
+        return $body;
+    }
+
+    public function dealerProfile(): array
+    {
+        $body = $this->get('/v1/dealer/profile', true);
+        if (count($body) !== 5 || !self::code($body['dealer_id'] ?? null) || !self::code($body['account_code'] ?? null)
+            || !self::text($body['display_name'] ?? null) || !is_bool($body['active'] ?? null)
+            || !self::code($body['payment_terms_code'] ?? null)) {
+            throw new ReadFailure('invalid_response');
+        }
+        return $body;
+    }
+
+    public function creditPreview(string $sku, int $quantity, string $warehouse): array
+    {
+        if (!self::code($sku) || $quantity < 1 || $quantity > 1000000 || !self::code($warehouse)) {
+            throw new ReadFailure('invalid_input');
+        }
+        $body = $this->get("/v1/dealer/credit-preview/$sku/$quantity/$warehouse", true);
+        $reason = $body['reason'] ?? null;
+        $known = match ($body['status'] ?? null) {
+            'eligible' => $reason === 'within_limit',
+            'denied' => in_array($reason, ['credit_limit_exceeded', 'dealer_inactive', 'insufficient_stock'], true),
+            'review_required' => $reason === 'credit_limit_exceeded',
+            'indeterminate' => self::matches($reason, '/\A(dealer|stock|price|risk)_[a-z_]{1,60}\z/'),
+            default => false,
+        };
+        $evidence = in_array($reason, ['within_limit', 'credit_limit_exceeded'], true);
+        if (!$known || ($body['write_authorized'] ?? null) !== false || count($body) !== ($evidence ? 7 : 4)
+            || !self::matches($body['policy_version'] ?? null, '/\Ademo-risk-v[1-9][0-9]*\z/')
+            || ($evidence && (($body['currency'] ?? null) !== 'TRY'
+                || !self::matches($body['gross_minor'] ?? null, self::NONNEGATIVE)
+                || !self::matches($body['available_credit_minor'] ?? null, self::NONNEGATIVE)))) {
+            throw new ReadFailure('invalid_response');
+        }
+        return $body;
+    }
+
+    private static function validatePeriod(string $from, string $to): void
+    {
+        if (!self::date($from) || !self::date($to) || $from > $to) {
+            throw new ReadFailure('invalid_input');
+        }
+    }
+
+    private static function date(mixed $value): bool
+    {
+        return is_string($value) && preg_match('/\A([0-9]{4})-([0-9]{2})-([0-9]{2})\z/', $value, $parts)
+            && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
+    }
+
+    private static function matches(mixed $value, string $pattern): bool
+    {
+        return is_string($value) && preg_match($pattern, $value) === 1;
     }
 
     private static function text(mixed $value): bool
@@ -113,49 +245,6 @@ final readonly class LocalGatewayClient
 
     private function get(string $path, bool $protected): array
     {
-        $handle = curl_init($this->baseUrl.$path);
-        if ($handle === false) {
-            throw new ReadFailure('unreachable');
-        }
-        $headers = ['Accept: application/json'];
-        if ($protected && $this->token !== '') {
-            $headers[] = 'Authorization: Bearer '.$this->token;
-        }
-        $raw = '';
-        $oversize = false;
-        curl_setopt_array($handle, [
-            CURLOPT_HTTPGET => true, CURLOPT_HTTPHEADER => $headers, CURLOPT_PROXY => '',
-            CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT_MS => 450, CURLOPT_TIMEOUT_MS => 1500,
-            CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$raw, &$oversize): int {
-                if (strlen($raw) + strlen($chunk) > 16384) {
-                    $oversize = true;
-                    return 0;
-                }
-                $raw .= $chunk;
-                return strlen($chunk);
-            },
-        ]);
-        if (curl_exec($handle) === false) {
-            throw new ReadFailure($oversize ? 'invalid_response' : 'unreachable');
-        }
-        $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
-        $media = strtolower(trim(explode(';', (string) curl_getinfo($handle, CURLINFO_CONTENT_TYPE), 2)[0]));
-        if ($media !== 'application/json') {
-            throw new ReadFailure('invalid_response');
-        }
-        try {
-            $decoded = json_decode($raw, false, 8, JSON_THROW_ON_ERROR);
-        } catch (\JsonException) {
-            throw new ReadFailure('invalid_response');
-        }
-        if (!$decoded instanceof \stdClass) {
-            throw new ReadFailure('invalid_response');
-        }
-        $body = (array) $decoded;
-        if ($status !== 200) {
-            $expected = [400 => 'invalid_input', 401 => 'unauthenticated', 404 => 'not_found', 503 => 'upstream_unavailable'][$status] ?? null;
-            throw new ReadFailure($expected !== null && $body === ['code' => $expected] ? $expected : 'invalid_response');
-        }
-        return $body;
+        return $this->transport->request($path, $protected);
     }
 }

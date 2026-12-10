@@ -64,3 +64,11 @@ a non-loopback URL. [Setup and tests](../../docs/en/gateway-contract.md) ·
 [Türkçe](../../docs/tr/ag-gecidi-sozlesmesi.md)
 
 Synthetic write and reconciliation are opt-in and live under the separate [Node.js order lab](examples/order-lab/README.en.md) entry point. The default SDK still reads only.
+
+## Full synthetic demo
+
+Run both JavaScript and TypeScript against identical local fixture cases from the repository root. The TypeScript entry point uses the same client and typed result, not a separate runtime implementation. The write lab is isolated from the read-only dashboard.
+
+~~~sh
+python sdk/conformance/demo_parity.py node-js node-ts --show-results
+~~~

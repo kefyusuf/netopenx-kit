@@ -70,3 +70,11 @@ Paket npm'e yayımlanmadı. Tarayıcı SDK'sı değildir ve yalnızca yerel demo
 adresini kabul eder. [Köprü sözleşmesi ve testler](../../docs/tr/ag-gecidi-sozlesmesi.md)
 
 Sentetik yazma ve mutabakat isteğe bağlı [Node.js sipariş simülatöründe](examples/order-lab/README.md) ayrı giriş noktasından çalışır. Varsayılan SDK salt okunurdur.
+
+## Tam sentetik demo
+
+JavaScript ve TypeScript örneklerini aynı yerel senaryolarda çalıştır. TypeScript örneği aynı SDK’yı kullanır ve tipli sonuç döndürür. Yazma simülatörü salt okunur panelden ayrıdır.
+
+~~~sh
+python sdk/conformance/demo_parity.py node-js node-ts --show-results
+~~~
