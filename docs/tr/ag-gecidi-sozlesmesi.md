@@ -83,6 +83,7 @@ Fiyat okuması şimdilik 1–1.000.000 arası tam adet alır. Örnekte bayi A i�
 metindir. Geçerli fiyat yoksa/ürün kapsam dışındaysa 404, fiyat kaynağı
 doğrulanamıyorsa 503 döner. Fiyat sonucu sipariş izni değildir.
 
-Bu iki yeni uç düz PHP ve Laravel örneklerinde doğrulandı. Node ve Go'nun
-stok desteği değişmedi; yeni uçlar bu istemcilere henüz eklenmedi.
-Test: `python tests/contract/catalog_e2e.py`.
+Bu okumalar düz PHP, Laravel, Node.js ve Go istemcilerinde desteklenir.
+[Node.js hızlı başlangıcı](../../sdk/node/README.md) JavaScript ve TypeScript
+için aynı npm paketini kullanır. Beş örneği birlikte test etmek için:
+`python tests/contract/catalog_e2e.py --with-go`.

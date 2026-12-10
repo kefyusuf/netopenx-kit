@@ -14,3 +14,15 @@ if (result[0] === 2) {
   const reason: string = result[1].code;
   void reason;
 }
+
+const product = await client.product('DEMO-SKU');
+const barcode: string | null = product.barcode;
+void barcode;
+const quote = await client.price(product.sku, 10);
+const priceText: string = quote.unit_price_minor;
+void priceText;
+// @ts-expect-error Amounts in minor units are strings.
+const priceNumber: number = quote.unit_price_minor;
+void priceNumber;
+// @ts-expect-error A quote uses a numeric whole-item count.
+await client.price(product.sku, '10');

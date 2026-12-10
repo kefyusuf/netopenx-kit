@@ -4,6 +4,8 @@
 
 **v0.2.0-alpha.1:** Local simulated ERP only. Real authentication, field mapping and production reads/writes are not implemented. This is not an official Logo Yazılım package.
 
+[Node.js / JavaScript / TypeScript quickstart](sdk/node/README.md)
+
 ## Standalone PHP
 
 Requires PHP 8.3+ CLI with cURL and Composer 2. Verified on PHP 8.4.28. From the extracted repository root, start the loopback fixture in one terminal:

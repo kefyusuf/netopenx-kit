@@ -18,6 +18,8 @@ cd sdk/go
 export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747
 export NETOPENX_GATEWAY_TOKEN=demo-a
 go run ./cmd/netopenx-gateway stock DEMO-SKU W1
+go run ./cmd/netopenx-gateway product DEMO-SKU
+go run ./cmd/netopenx-gateway price DEMO-SKU 10
 go test ./...
 ~~~
 

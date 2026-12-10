@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
 
 	gateway "github.com/kefyusuf/netopenx-kit/sdk/go"
 )
@@ -39,6 +40,14 @@ func run(ctx context.Context, args []string) (any, error) {
 		return client.Health(ctx)
 	case len(args) == 3 && args[0] == "stock":
 		return client.Stock(ctx, args[1], args[2])
+	case len(args) == 2 && args[0] == "product":
+		return client.Product(ctx, args[1])
+	case len(args) == 3 && args[0] == "price":
+		quantity, err := strconv.Atoi(args[2])
+		if err != nil || strconv.Itoa(quantity) != args[2] {
+			return nil, &gateway.Error{Code: "invalid_input"}
+		}
+		return client.Price(ctx, args[1], quantity)
 	default:
 		return nil, &gateway.Error{Code: "invalid_input"}
 	}
