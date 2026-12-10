@@ -1,0 +1,15 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+use Illuminate\Foundation\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+
+require __DIR__.'/vendor/autoload.php';
+
+$app = Application::configure(basePath: __DIR__)
+    ->withRouting(commands: __DIR__.'/routes/console.php')
+    ->withExceptions()
+    ->create();
+
+exit($app->handleCommand(new ArgvInput()));

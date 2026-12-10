@@ -1,0 +1,8 @@
+{
+  "name": "kefyusuf/netopenx-standalone-example",
+  "description": "Runs in a separate PHP CLI process without Laravel",
+  "type": "project",
+  "repositories": [{"type": "path", "url": "../..", "options": {"symlink": false}}],
+  "require": {"kefyusuf/netopenx-php": "0.2.0-alpha.1"},
+  "config": {"platform": {"php": "8.3.0"}}
+}

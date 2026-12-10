@@ -1,0 +1,8 @@
+{
+  "name": "kefyusuf/netopenx-laravel-consumer",
+  "description": "Clean application used to verify provider discovery",
+  "type": "project",
+  "repositories": [{"type": "path", "url": "../..", "options": {"symlink": false}}],
+  "require": {"laravel/framework": "^13.0", "kefyusuf/netopenx-php": "0.2.0-alpha.1"},
+  "config": {"platform": {"php": "8.3.0"}}
+}
