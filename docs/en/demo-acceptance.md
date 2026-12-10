@@ -26,9 +26,8 @@ The respective SDK’s `tests/` directory contains deeper runtime-specific tests
 From the repository root, run one SDK’s tests with, for example,
 `bash sdk/ruby/tests/run.sh`. PHP, Laravel, Node.js, Go and Rust have their
 own `tests/run.sh` entry points. Each requires its own runtime, not the
-other SDKs. If every runtime is available, `bash sdk/acceptance.sh`
-runs these independent suites. The Docker dashboard smoke test runs
-separately in GitHub Actions.
+other SDKs. GitHub Actions runs each SDK’s tests and the Docker dashboard
+smoke test as separate jobs.
 
 [Separate test-company verification (#10)](https://github.com/kefyusuf/netopenx-kit/issues/10)
 is required for live ERP claims. Publishing and production deployment are

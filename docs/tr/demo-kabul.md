@@ -25,8 +25,7 @@ Daha derin, dile özgü testler ilgili SDK’nın `tests/` klasöründedir.
 Tek bir SDK için repo kökünden örneğin `bash sdk/ruby/tests/run.sh` çalıştır.
 PHP, Laravel, Node.js, Go ve Rust için ilgili SDK’nın `tests/run.sh` girişini
 kullan. Her komut kendi çalışma ortamını gerektirir; diğer diller gerekmez.
-Bütün çalışma ortamları kuruluysa `bash sdk/acceptance.sh` bu bağımsız
-testleri sırayla çalıştırır. Docker panel testi GitHub Actions’ta ayrı çalışır.
+GitHub Actions her SDK’nın testini ve Docker panel testini ayrı çalıştırır.
 
 Gerçek ERP doğrulaması için [ayrı test firması ve sürüm doğrulaması (#10)](https://github.com/kefyusuf/netopenx-kit/issues/10)
 gerekir. Yayın, paket kaydı ve üretim dağıtımı ayrı kararlardır.
