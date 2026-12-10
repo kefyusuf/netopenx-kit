@@ -11,8 +11,8 @@ It is private and is not published to npm. It is not a browser SDK.
 
 ## Run the examples from a fresh checkout
 
-Use Node.js 24+ and PHP 8.3+ CLI. From the repository root, start the demo
-in one terminal and leave it running:
+Use Node.js 24+ and PHP 8.4+ CLI with cURL and PDO SQLite for the shared
+fixture. From the repository root, start it in one terminal and leave it running:
 
 ~~~sh
 bash sdk/php/services/local-fixtures.sh

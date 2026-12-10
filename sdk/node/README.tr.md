@@ -5,7 +5,8 @@
 [English](README.md)
 
 JavaScript ve TypeScript aynı ESM paketini kullanır. Bu demo için Node.js 24+
-ve PHP 8.3+ CLI yeterli. Composer kurulumu, npm kurulumu ve Netsis bağlantısı gerekmez.
+ve ortak fixture için PHP 8.4+ CLI (cURL ve PDO SQLite) gerekir.
+Composer kurulumu, npm kurulumu ve Netsis bağlantısı gerekmez.
 
 ## 1. Sahte servisi başlat
 
