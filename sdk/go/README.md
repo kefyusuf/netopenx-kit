@@ -2,8 +2,8 @@
 
 This is an independent Go module with no external dependencies. It reads the
 synthetic gateway over loopback. No direct Netsis access or order writes are
-implemented. The module path is provisional until the repository name and
-release strategy are finalized.
+implemented. The Go module follows the repository path; no public release
+is implied.
 
 From the repository root, start the fixture:
 

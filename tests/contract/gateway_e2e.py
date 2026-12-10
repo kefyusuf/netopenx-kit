@@ -100,7 +100,8 @@ if __name__ == "__main__":
         with TemporaryDirectory(prefix="netopenx-go-") as temp:
             name = "netopenx-gateway.exe" if os.name == "nt" else "netopenx-gateway"
             binary = Path(temp) / name
-            subprocess.run(["go", "build", "-o", str(binary), "./cmd/netopenx-gateway"],
+            # The ephemeral test binary also builds from GitHub source archives.
+            subprocess.run(["go", "build", "-buildvcs=false", "-o", str(binary), "./cmd/netopenx-gateway"],
                            cwd=ROOT / "sdk" / "go", check=True, timeout=180)
             main([*CLIENTS, [str(binary)]])
     else:
