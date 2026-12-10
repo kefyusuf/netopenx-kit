@@ -73,6 +73,12 @@ final class NetOpenXServiceProvider extends ServiceProvider
         Artisan::command('netsis:panel:orders {from} {to} {approval=all}', function () use ($emit): int {
             return $emit($this, 'panel:orders', [$this->argument('from'), $this->argument('to'), $this->argument('approval')]);
         })->purpose('List scoped historical demo orders with an optional approval filter');
+        Artisan::command('netsis:panel:statement {currency} {from} {to}', function () use ($emit): int {
+            return $emit($this, 'panel:statement', [$this->argument('currency'), $this->argument('from'), $this->argument('to')]);
+        })->purpose('Read a scoped fictional statement in one currency');
+        Artisan::command('netsis:panel:open-documents {currency} {asOf}', function () use ($emit): int {
+            return $emit($this, 'panel:open-documents', [$this->argument('currency'), $this->argument('asOf')]);
+        })->purpose('Read future-due fictional documents with their remaining amounts');
         Artisan::command('netsis:panel:order {reference}', function () use ($emit): int {
             return $emit($this, 'panel:order', [$this->argument('reference')]);
         })->purpose('Read scoped historical demo order detail');
