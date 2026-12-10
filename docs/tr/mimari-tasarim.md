@@ -1,7 +1,10 @@
 # NetOpenX for PHP · Laravel ve eski PHP entegrasyonu
 ## v0.2 mimari tasarımı
 
-**Karar:** Tek repo, tek Composer paketi, iki bağımsız giriş noktası. Önerilen paket adı `kefyusuf/netopenx-php`. Laravel desteği bu paketin isteğe bağlı uyarlayıcısıdır. Daha önce tasarlanan Laravel-only yapı bu kararla değişir; yerel sipariş demosu korunur.
+**Karar:** Diller arası bir monorepo. Düz PHP çekirdeği
+`sdk/php` altında `kefyusuf/netopenx-php`; Laravel entegrasyonu
+`sdk/laravel` altında `kefyusuf/netopenx-laravel`. Adaptör çekirdeğe
+Composer bağımlılığıyla bağlanır; kökte Composer paketi yoktur.
 
 ## Kullanıcı akışları
 
@@ -12,28 +15,17 @@
 ## Repo
 
 ~~~text
-netopenx-php/
-  composer.json              PHP çekirdeği ve paket otomatik keşif bilgisi
-  README.md                  Türkçe ilk kullanım
-  README.en.md               English quickstart
-  src/
-    Client.php               Laravel bilmeyen istemci
-    Http/                    Bağlantı, zaman aşımı ve yanıt işleme
-    Auth/                    Doğrulanmış NetOpenX oturum sözleşmesi
-    Api/                     Public, Items ve ARPs
-    Data/                    Tipli veri nesneleri
-    Exceptions/              Ayrık hata türleri
-    Laravel/                 Service Provider, config ve Artisan bağlantısı
-  config/netopenx.php        İsteğe bağlı Laravel ayarları
-  examples/
-    standalone/              Kendi composer.json, kilit dosyası, CLI ve ayarları
-    order-transfer/          v0.1 sahte ERP + test edilmiş aktarım demosu
-  tests/                     Çekirdek, bağımsız kurulum, Laravel kurulumu
-  docs/
-    tr/                      Bağımsız kurulum, Laravel, geçiş ve sorun giderme
-    en/                      Aynı içerik, İngilizce
-    compatibility.md         Tek ortak doğrulama matrisi
-    sources.md
+netopenx-kit/
+  contracts/                 Ortak okuma ve sipariş simülasyonu sözleşmeleri
+  docs/                      Türkçe ve İngilizce ortak rehberler
+  sdk/
+    php/                     Bağımsız Composer paketi, PHP örnekleri ve simülatörler
+    laravel/                 Ayrı Composer adaptörü, test uygulaması, sipariş örneği
+    node/                    JavaScript/TypeScript paketi ve örnekleri
+    go/                      Go istemcisi ve CLI
+    ruby/                    Ruby sağlık ve stok örneği
+    rust/                    Rust sağlık ve stok örneği
+    conformance/             Ortak doğrulama ve sentetik kabul testleri
 ~~~
 
 Çekirdekte Laravel, `Illuminate`, ORM, MSSQL ve SQLite zorunlu bağımlılığı yok. Çekirdeğin ağ istemcisi PHP/cURL veya Laravel gerektirmeyen bir HTTP istemcisi üzerinden çalışır; ilk geliştirme adımında biri seçilir. Laravel sınıfları yalnızca Laravel içinde yüklenir. Paket kurulduğunda ağ çağrısı, veritabanı yazısı veya arka plan işi başlatılmaz. SQLite ve mock API yalnızca sipariş örneğinde kalır.

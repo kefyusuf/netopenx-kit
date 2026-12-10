@@ -5,9 +5,9 @@ Yerel sahte ERP’de tek bir sipariş satırı, tam adet ve TRY için salt-okunu
 Sahte HTTP servisini README’deki gibi başlattıktan ve bağımlılıkları kurduktan sonra:
 
 ~~~bash
-NETOPENX_DEMO_SUBJECT=MEMBER-A php examples/standalone/bin/netopenx order:preview DEMO-SKU 3 W1
-NETOPENX_DEMO_SUBJECT=MEMBER-A php tests/laravel/artisan netsis:order:preview DEMO-SKU 5 W1
-NETOPENX_DEMO_SUBJECT=MEMBER-B php tests/laravel/artisan netsis:order:preview DEMO-SKU 3 W1
+NETOPENX_DEMO_SUBJECT=MEMBER-A php sdk/php/examples/standalone/bin/netopenx order:preview DEMO-SKU 3 W1
+NETOPENX_DEMO_SUBJECT=MEMBER-A php sdk/laravel/test-app/artisan netsis:order:preview DEMO-SKU 5 W1
+NETOPENX_DEMO_SUBJECT=MEMBER-B php sdk/laravel/test-app/artisan netsis:order:preview DEMO-SKU 3 W1
 ~~~
 
 - A bayisinde kalan örnek limit 6.000 TL. Üç adet 4.320 TL brüt: eligible. Beş adet 7.200 TL brüt: denied. Limit ile tutar tam eşitse demo uygun sayar.

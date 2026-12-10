@@ -5,9 +5,9 @@ A local read-only demo for one line, whole units and TRY. Each decision has writ
 After starting the mock and installing the examples:
 
 ~~~bash
-NETOPENX_DEMO_SUBJECT=MEMBER-A php examples/standalone/bin/netopenx order:preview DEMO-SKU 3 W1
-NETOPENX_DEMO_SUBJECT=MEMBER-A php tests/laravel/artisan netsis:order:preview DEMO-SKU 5 W1
-NETOPENX_DEMO_SUBJECT=MEMBER-B php tests/laravel/artisan netsis:order:preview DEMO-SKU 3 W1
+NETOPENX_DEMO_SUBJECT=MEMBER-A php sdk/php/examples/standalone/bin/netopenx order:preview DEMO-SKU 3 W1
+NETOPENX_DEMO_SUBJECT=MEMBER-A php sdk/laravel/test-app/artisan netsis:order:preview DEMO-SKU 5 W1
+NETOPENX_DEMO_SUBJECT=MEMBER-B php sdk/laravel/test-app/artisan netsis:order:preview DEMO-SKU 3 W1
 ~~~
 
 A has TRY 6,000 remaining: a TRY 4,320 gross order is eligible; TRY 7,200 is denied. B's over-limit example returns review_required. An exact-limit order remains eligible under the mock policy. Inactive account or known insufficient stock is denied. Bad, stale or unavailable evidence makes the result indeterminate and provides a reason, not a credit approval. A foreign risk response leaks no amounts.

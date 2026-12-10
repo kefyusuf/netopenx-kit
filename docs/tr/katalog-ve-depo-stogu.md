@@ -5,11 +5,11 @@ Bu adım yerel sahte ERP üzerinde çalışır. Gerçek müşteri MSSQL veya Net
 README’deki sahte servisi başlatıp her iki örneğe Composer kurulumu yaptıktan sonra:
 
 ~~~bash
-php examples/standalone/bin/netopenx catalog:show DEMO-SKU
-php examples/standalone/bin/netopenx stock:show DEMO-SKU DEMO-FIRM MAIN W1
+php sdk/php/examples/standalone/bin/netopenx catalog:show DEMO-SKU
+php sdk/php/examples/standalone/bin/netopenx stock:show DEMO-SKU DEMO-FIRM MAIN W1
 
-php tests/laravel/artisan netsis:catalog:show DEMO-SKU
-php tests/laravel/artisan netsis:stock:show DEMO-SKU DEMO-FIRM MAIN W1
+php sdk/laravel/test-app/artisan netsis:catalog:show DEMO-SKU
+php sdk/laravel/test-app/artisan netsis:stock:show DEMO-SKU DEMO-FIRM MAIN W1
 ~~~
 
 - Ürün kartı: kod, ad, barkod (baştaki sıfırlar korunur), birim, aktiflik ve özellikler. Bu kart, depoda ürün olduğunu göstermez.

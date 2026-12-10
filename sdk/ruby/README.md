@@ -10,7 +10,7 @@ yazma uçlarına bağlanmaz.
 Proje kökünde ilk terminal:
 
 ~~~sh
-php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
+php -S 127.0.0.1:8747 -t sdk/php/services/gateway/public sdk/php/services/gateway/router.php
 ~~~
 
 İkinci terminal:
@@ -28,7 +28,7 @@ ve `$env:NETOPENX_GATEWAY_TOKEN = 'demo-a'` ile ayarlayın. W1 miktarı
 Ulaşılamayan stok sıfır sayılmaz. Ortak test:
 
 ~~~sh
-python tests/contract/runtime_stock_e2e.py ruby sdk/ruby/gateway.rb
+python sdk/conformance/runtime_stock_e2e.py ruby sdk/ruby/gateway.rb
 ~~~
 
 ## English

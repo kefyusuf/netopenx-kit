@@ -1,6 +1,6 @@
 # NetOpenX Kit for Node.js
 
-[Browser-based dealer dashboard demo](../../examples/node-dealer-panel/README.en.md)
+[Browser-based dealer dashboard demo](examples/dealer-panel/README.en.md)
 
 One ESM package for JavaScript and TypeScript. From Node.js 24+, read product
 cards, warehouse stock and dealer-scoped prices from the local demo gateway.
@@ -15,7 +15,7 @@ Use Node.js 24+ and PHP 8.3+ CLI. From the repository root, start the demo
 in one terminal and leave it running:
 
 ~~~sh
-php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
+php -S 127.0.0.1:8747 -t sdk/php/services/gateway/public sdk/php/services/gateway/router.php
 ~~~
 
 In another terminal, from the same directory:
@@ -23,9 +23,9 @@ In another terminal, from the same directory:
 ~~~sh
 export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747
 export NETOPENX_GATEWAY_TOKEN=demo-a
-node examples/node-js/gateway.mjs product DEMO-SKU
-node examples/node-js/gateway.mjs stock DEMO-SKU W1
-node examples/node-ts/gateway.mts price DEMO-SKU 10
+node sdk/node/examples/node-js/gateway.mjs product DEMO-SKU
+node sdk/node/examples/node-js/gateway.mjs stock DEMO-SKU W1
+node sdk/node/examples/node-ts/gateway.mts price DEMO-SKU 10
 ~~~
 
 For PowerShell, set the same variables with
@@ -63,4 +63,4 @@ The bearer value is a fictional demo identity; the package does not accept
 a non-loopback URL. [Setup and tests](../../docs/en/gateway-contract.md) ·
 [Türkçe](../../docs/tr/ag-gecidi-sozlesmesi.md)
 
-Synthetic write and reconciliation are opt-in and live under the separate [Node.js order lab](../../examples/node-order-lab/README.en.md) entry point. The default SDK still reads only.
+Synthetic write and reconciliation are opt-in and live under the separate [Node.js order lab](examples/order-lab/README.en.md) entry point. The default SDK still reads only.

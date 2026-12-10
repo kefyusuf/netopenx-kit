@@ -1,6 +1,6 @@
 # NetOpenX Kit: Node.js hızlı başlangıç
 
-[Tarayıcıda çalışan bayi paneli demosu](../../examples/node-dealer-panel/README.md)
+[Tarayıcıda çalışan bayi paneli demosu](examples/dealer-panel/README.md)
 
 [English](README.md)
 
@@ -12,7 +12,7 @@ ve PHP 8.3+ CLI yeterli. Composer kurulumu, npm kurulumu ve Netsis bağlantısı
 Repo kökünde bir terminal aç ve sunucuyu çalışır bırak:
 
 ~~~sh
-php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
+php -S 127.0.0.1:8747 -t sdk/php/services/gateway/public sdk/php/services/gateway/router.php
 ~~~
 
 ## 2. JavaScript ve TypeScript örneklerini çalıştır
@@ -36,9 +36,9 @@ export NETOPENX_GATEWAY_TOKEN=demo-a
 İki terminal türünde de aynı Node komutları çalışır:
 
 ~~~sh
-node examples/node-js/gateway.mjs product DEMO-SKU
-node examples/node-js/gateway.mjs stock DEMO-SKU W1
-node examples/node-ts/gateway.mts price DEMO-SKU 10
+node sdk/node/examples/node-js/gateway.mjs product DEMO-SKU
+node sdk/node/examples/node-js/gateway.mjs stock DEMO-SKU W1
+node sdk/node/examples/node-ts/gateway.mts price DEMO-SKU 10
 ~~~
 
 Beklenen alanlar: barkod `0123456789012`, W1 depo stoku `0.000` ve
@@ -69,4 +69,4 @@ console.log(product.barcode, stock.available_quantity, quote.unit_price_minor);
 Paket npm'e yayımlanmadı. Tarayıcı SDK'sı değildir ve yalnızca yerel demo
 adresini kabul eder. [Köprü sözleşmesi ve testler](../../docs/tr/ag-gecidi-sozlesmesi.md)
 
-Sentetik yazma ve mutabakat isteğe bağlı [Node.js sipariş simülatöründe](../../examples/node-order-lab/README.md) ayrı giriş noktasından çalışır. Varsayılan SDK salt okunurdur.
+Sentetik yazma ve mutabakat isteğe bağlı [Node.js sipariş simülatöründe](examples/order-lab/README.md) ayrı giriş noktasından çalışır. Varsayılan SDK salt okunurdur.

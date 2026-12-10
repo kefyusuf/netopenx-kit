@@ -10,7 +10,7 @@ sipariş yazma desteklenmez. Crate yayımlanmaz.
 İlk terminal, repo kökünden:
 
 ~~~sh
-php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
+php -S 127.0.0.1:8747 -t sdk/php/services/gateway/public sdk/php/services/gateway/router.php
 ~~~
 
 İkinci terminal:
@@ -31,7 +31,7 @@ Ortak uçtan uca test (Bash):
 
 ~~~sh
 cargo build --locked --manifest-path sdk/rust/Cargo.toml
-python tests/contract/runtime_stock_e2e.py sdk/rust/target/debug/netopenx-kit-rust
+python sdk/conformance/runtime_stock_e2e.py sdk/rust/target/debug/netopenx-kit-rust
 ~~~
 
 ## English

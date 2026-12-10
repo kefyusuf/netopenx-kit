@@ -5,10 +5,10 @@ Local simulated ERP only. A host application must resolve its authenticated user
 Start the local fixture and install the examples using the README, then:
 
 ~~~bash
-NETOPENX_DEMO_SUBJECT=MEMBER-A php examples/standalone/bin/netopenx dealer:show
-NETOPENX_DEMO_SUBJECT=MEMBER-A php examples/standalone/bin/netopenx price:show DEMO-SKU 3
-NETOPENX_DEMO_SUBJECT=MEMBER-B php tests/laravel/artisan netsis:price:show DEMO-SKU 3
-NETOPENX_DEMO_SUBJECT=MEMBER-A php tests/laravel/artisan netsis:price:show DEMO-SKU 10
+NETOPENX_DEMO_SUBJECT=MEMBER-A php sdk/php/examples/standalone/bin/netopenx dealer:show
+NETOPENX_DEMO_SUBJECT=MEMBER-A php sdk/php/examples/standalone/bin/netopenx price:show DEMO-SKU 3
+NETOPENX_DEMO_SUBJECT=MEMBER-B php sdk/laravel/test-app/artisan netsis:price:show DEMO-SKU 3
+NETOPENX_DEMO_SUBJECT=MEMBER-A php sdk/laravel/test-app/artisan netsis:price:show DEMO-SKU 10
 ~~~
 
 - The profile exposes dealer/account codes, company/branch, display name, active flag, price list and payment terms. It does not expose or decide credit.

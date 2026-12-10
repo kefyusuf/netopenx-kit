@@ -1,0 +1,20 @@
+{
+  "name": "kefyusuf/netopenx-php",
+  "description": "Framework-independent PHP client and local integration primitives",
+  "type": "library",
+  "version": "0.2.0-alpha.1",
+  "require": {
+    "php": "^8.3",
+    "ext-curl": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Kefyusuf\\NetOpenX\\": "src/"
+    }
+  },
+  "config": {
+    "platform": {
+      "php": "8.3.0"
+    }
+  }
+}
