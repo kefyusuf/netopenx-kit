@@ -67,6 +67,7 @@ function page(content) {
     <p class="eyebrow">NETOPENX KIT / YEREL DEMO</p>
     <h1>Bayi paneli</h1>
     <p>Fiyat kademeleri, depo stoku ve sipariş durumu.</p>
+    <nav aria-label="Demo gezinme"><a href="/">Bayi paneli</a> · <a href="/risk">Bayi profili ve limit ön kontrolü</a></nav>
   </header>
   ${content}
   <footer>Sahte veriler kullanılır. Bu ekran sipariş veya fiyat onayı vermez.</footer>
@@ -151,6 +152,28 @@ function renderInsights(insights) {
       'Bu dönemde net faturalanmış ürün yok.', 'Faturalanan miktardan iadeler düşülür.');
 }
 
+async function renderCreditPreview() {
+  const amounts = [3, 5];
+  const labels = {
+    eligible: 'Limit içinde', denied: 'Uygun değil',
+    review_required: 'İnceleme gerekli', indeterminate: 'Karar verilemedi',
+  };
+  const currency = (value) => exactDecimal(value, 2) + ' TL';
+  const [profile, ...previews] = await Promise.all([
+    gateway.dealerProfile(),
+    ...amounts.map((amount) => gateway.creditPreview('DEMO-SKU', amount, 'W1')),
+  ]);
+  const rows = previews.map((value, index) => [
+    amounts[index] + ' adet', labels[value.status],
+    'gross_minor' in value ? currency(value.gross_minor) : 'Doğrulanmadı',
+    'available_credit_minor' in value ? currency(value.available_credit_minor) : 'Doğrulanmadı',
+  ]);
+  return tableSection('dealer-profile', 'Bayi profili', ['Bayi', 'Cari hesap', 'Ödeme koşulu', 'Durum'],
+    [[profile.display_name, profile.account_code, profile.payment_terms_code, profile.active ? 'Aktif' : 'Pasif']], '') +
+    tableSection('credit-preview', 'Limit ön kontrolü', ['Miktar', 'Sonuç', 'Vergi dahil', 'Kullanılabilir limit'],
+      rows, '', 'Sipariş yazma yetkisi vermez. Bu ayar, katalog panelinden ayrı sentetik veri kullanır.');
+}
+
 const securityHeaders = {
   'Cache-Control': 'no-store',
   'Content-Security-Policy': "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
@@ -162,13 +185,20 @@ const server = createServer({ requestTimeout: 5000 }, async (req, res) => {
     res.writeHead(status, { ...securityHeaders, 'Content-Type': type + '; charset=utf-8', ...extra });
     res.end(req.method === 'HEAD' ? undefined : body);
   };
-  if (req.headers.host !== '127.0.0.1:' + panelPort || !['/', '/panel.css'].includes(req.url)) {
+  if (req.headers.host !== '127.0.0.1:' + panelPort || !['/', '/risk', '/panel.css'].includes(req.url)) {
     return send(404, 'text/plain', 'Sayfa bulunamadı.');
   }
   if (!['GET', 'HEAD'].includes(req.method)) {
     return send(405, 'text/plain', 'Bu yöntem desteklenmiyor.', { Allow: 'GET, HEAD' });
   }
   if (req.url === '/panel.css') return send(200, 'text/css', css);
+  if (req.url === '/risk') {
+    try {
+      return send(200, 'text/html', page(await renderCreditPreview()));
+    } catch {
+      return send(503, 'text/html', page('<p class="card">Bayi profili ve limit ön kontrolü doğrulanamıyor. Ayrı yerel risk servisini ve ağ geçidi ayarını kontrol edin.</p>'));
+    }
+  }
 
   const [catalog, orders, insights] = await Promise.allSettled([
     Promise.all([

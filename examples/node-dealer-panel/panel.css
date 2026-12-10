@@ -10,6 +10,9 @@ main { width: min(100% - 2rem, 46rem); margin: 3rem auto; }
 header, .card { padding: 1.5rem; border-radius: 1rem; margin-bottom: 1rem; }
 header { background: #123d36; color: #fff; }
 header p { margin: 0; }
+nav { margin-top: .6rem; }
+nav a { color: #c8f1e5; }
+nav a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .eyebrow { color: #b4dfd1; font-size: .78rem; letter-spacing: .12em; font-weight: 700; }
 h1 { margin: .6rem 0 .3rem; line-height: 1.14; font-size: clamp(1.6rem, 5vw, 2.5rem); }
 h2 { margin: 0 0 .75rem; font-size: 1.25rem; }

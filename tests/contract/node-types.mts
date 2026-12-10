@@ -38,3 +38,13 @@ const closing: string = insights.closing_minor;
 void closing;
 // @ts-expect-error The demo does not support currency conversion.
 await client.insights('2026-12-01', '2026-12-10', 'EUR');
+
+const profile = await client.dealerProfile();
+const account: string = profile.account_code;
+void account;
+const preview = await client.creditPreview('DEMO-SKU', 3, 'W1');
+const advisoryOnly: false = preview.write_authorized;
+void advisoryOnly;
+// @ts-expect-error Advisory decisions cannot authorize writes.
+const writeFlag: true = preview.write_authorized;
+void writeFlag;

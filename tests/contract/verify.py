@@ -61,6 +61,15 @@ def run():
     finances.validate(sample)
     check(not finances.is_valid({**sample, "closing_minor": 9007199254740993}),
           "money values must be exact strings")
+    preview = Draft202012Validator(schemas["CreditPreview"])
+    eligible = {"status": "eligible", "reason": "within_limit", "write_authorized": False,
+                "policy_version": "demo-risk-v1", "currency": "TRY",
+                "gross_minor": "432000", "available_credit_minor": "600000"}
+    preview.validate(eligible)
+    check(not preview.is_valid({**eligible, "write_authorized": True}),
+          "an advisory result can never authorize writes")
+    check(not preview.is_valid({**eligible, "reason": "insufficient_stock"}),
+          "stock refusal cannot masquerade as eligible")
     for case in cases:
         ident = case["id"]
         op = spec["paths"][case["template"]]["get"]

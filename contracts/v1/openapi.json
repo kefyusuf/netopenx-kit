@@ -446,6 +446,143 @@
           }
         }
       }
+    },
+    "/v1/dealer/profile": {
+      "get": {
+        "operationId": "getDealerProfile",
+        "description": "Read the authenticated synthetic dealer profile when the optional local risk fixture is enabled.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Verified synthetic profile or advisory decision, never a write result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealerProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid path values or unsupported query.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Optional local source is disabled, unavailable, or unverified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dealer/credit-preview/{sku}/{quantity}/{warehouse}": {
+      "get": {
+        "operationId": "getCreditPreview",
+        "description": "Advisory read-only decision against the optional local risk fixture. Never authorizes a write, even when eligible.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+            }
+          },
+          {
+            "name": "quantity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "warehouse",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified synthetic profile or advisory decision, never a write result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid path values or unsupported query.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Optional local source is disabled, unavailable, or unverified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -867,6 +1004,178 @@
           "top_products"
         ],
         "additionalProperties": false
+      },
+      "DealerProfile": {
+        "type": "object",
+        "properties": {
+          "dealer_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+          },
+          "account_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "payment_terms_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+          }
+        },
+        "required": [
+          "dealer_id",
+          "account_code",
+          "display_name",
+          "active",
+          "payment_terms_code"
+        ],
+        "additionalProperties": false
+      },
+      "CreditPreview": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "write_authorized": {
+                "const": false
+              },
+              "policy_version": {
+                "type": "string",
+                "pattern": "^demo-risk-v[1-9][0-9]*(?![\\s\\S])"
+              },
+              "status": {
+                "const": "eligible"
+              },
+              "reason": {
+                "const": "within_limit"
+              },
+              "currency": {
+                "const": "TRY"
+              },
+              "gross_minor": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,17})(?![\\s\\S])"
+              },
+              "available_credit_minor": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,17})(?![\\s\\S])"
+              }
+            },
+            "required": [
+              "write_authorized",
+              "policy_version",
+              "status",
+              "reason",
+              "currency",
+              "gross_minor",
+              "available_credit_minor"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "write_authorized": {
+                "const": false
+              },
+              "policy_version": {
+                "type": "string",
+                "pattern": "^demo-risk-v[1-9][0-9]*(?![\\s\\S])"
+              },
+              "status": {
+                "enum": [
+                  "denied",
+                  "review_required"
+                ]
+              },
+              "reason": {
+                "const": "credit_limit_exceeded"
+              },
+              "currency": {
+                "const": "TRY"
+              },
+              "gross_minor": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,17})(?![\\s\\S])"
+              },
+              "available_credit_minor": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,17})(?![\\s\\S])"
+              }
+            },
+            "required": [
+              "write_authorized",
+              "policy_version",
+              "status",
+              "reason",
+              "currency",
+              "gross_minor",
+              "available_credit_minor"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "write_authorized": {
+                "const": false
+              },
+              "policy_version": {
+                "type": "string",
+                "pattern": "^demo-risk-v[1-9][0-9]*(?![\\s\\S])"
+              },
+              "status": {
+                "const": "denied"
+              },
+              "reason": {
+                "enum": [
+                  "dealer_inactive",
+                  "insufficient_stock"
+                ]
+              }
+            },
+            "required": [
+              "write_authorized",
+              "policy_version",
+              "status",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "write_authorized": {
+                "const": false
+              },
+              "policy_version": {
+                "type": "string",
+                "pattern": "^demo-risk-v[1-9][0-9]*(?![\\s\\S])"
+              },
+              "status": {
+                "const": "indeterminate"
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "^(dealer|stock|price|risk)_[a-z_]{1,60}(?![\\s\\S])"
+              }
+            },
+            "required": [
+              "write_authorized",
+              "policy_version",
+              "status",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     }
   }

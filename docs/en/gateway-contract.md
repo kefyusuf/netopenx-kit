@@ -104,3 +104,10 @@ TRY and USD are queried separately. Products rank by net invoiced base
 quantity after returns, using SKU order for ties. Minor-unit amounts and
 thousandth-unit quantities are exact decimal strings. Node.js usage:
 `client.insights('2026-12-01', '2026-12-10', 'TRY')`.
+
+## Dealer profile and advisory credit preview
+
+`GET /v1/dealer/profile` and `GET /v1/dealer/credit-preview/{sku}/{quantity}/{warehouse}`
+use the optional local risk fixture for the server-selected demo dealer.
+`write_authorized` is always `false`; evidence amounts are minor-unit strings.
+Indeterminate is not permission. [Setup and test](../../examples/node-dealer-panel/README.en.md).
