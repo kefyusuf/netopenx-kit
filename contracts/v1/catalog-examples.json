@@ -1,0 +1,177 @@
+[
+  {
+    "id": "card",
+    "actor": "demo-a",
+    "args": [
+      "product",
+      "DEMO-SKU"
+    ],
+    "status": 200,
+    "response": {
+      "sku": "DEMO-SKU",
+      "name": "Örnek ürün",
+      "barcode": "0123456789012",
+      "unit": "ADET",
+      "active": true,
+      "attributes": {
+        "color": "Blue",
+        "material": "Steel"
+      }
+    },
+    "template": "/v1/catalog/items/{sku}",
+    "path": {
+      "sku": "DEMO-SKU"
+    }
+  },
+  {
+    "id": "private-product",
+    "actor": "demo-b",
+    "args": [
+      "product",
+      "DEMO-PRIVATE"
+    ],
+    "status": 404,
+    "response": {
+      "code": "not_found"
+    },
+    "template": "/v1/catalog/items/{sku}",
+    "path": {
+      "sku": "DEMO-PRIVATE"
+    }
+  },
+  {
+    "id": "price-before-tier",
+    "actor": "demo-a",
+    "args": [
+      "price",
+      "DEMO-SKU",
+      "9"
+    ],
+    "status": 200,
+    "response": {
+      "sku": "DEMO-SKU",
+      "quantity": 9,
+      "min_quantity": 1,
+      "unit": "ADET",
+      "unit_price_minor": "120000",
+      "currency": "TRY",
+      "vat_basis_points": 2000,
+      "vat_included": false,
+      "effective_at": "2020-01-01T00:00:00Z",
+      "valid_until": "2099-01-01T00:00:00Z"
+    },
+    "template": "/v1/catalog/items/{sku}/price/{quantity}",
+    "path": {
+      "sku": "DEMO-SKU",
+      "quantity": 9
+    }
+  },
+  {
+    "id": "price-at-tier",
+    "actor": "demo-a",
+    "args": [
+      "price",
+      "DEMO-SKU",
+      "10"
+    ],
+    "status": 200,
+    "response": {
+      "sku": "DEMO-SKU",
+      "quantity": 10,
+      "min_quantity": 10,
+      "unit": "ADET",
+      "unit_price_minor": "110000",
+      "currency": "TRY",
+      "vat_basis_points": 2000,
+      "vat_included": false,
+      "effective_at": "2020-01-01T00:00:00Z",
+      "valid_until": "2099-01-01T00:00:00Z"
+    },
+    "template": "/v1/catalog/items/{sku}/price/{quantity}",
+    "path": {
+      "sku": "DEMO-SKU",
+      "quantity": 10
+    }
+  },
+  {
+    "id": "other-dealer-price",
+    "actor": "demo-b",
+    "args": [
+      "price",
+      "DEMO-SKU",
+      "10"
+    ],
+    "status": 200,
+    "response": {
+      "sku": "DEMO-SKU",
+      "quantity": 10,
+      "min_quantity": 1,
+      "unit": "ADET",
+      "unit_price_minor": "135000",
+      "currency": "TRY",
+      "vat_basis_points": 2000,
+      "vat_included": false,
+      "effective_at": "2020-01-01T00:00:00Z",
+      "valid_until": "2099-01-01T00:00:00Z"
+    },
+    "template": "/v1/catalog/items/{sku}/price/{quantity}",
+    "path": {
+      "sku": "DEMO-SKU",
+      "quantity": 10
+    }
+  },
+  {
+    "id": "private-price",
+    "actor": "demo-b",
+    "args": [
+      "price",
+      "DEMO-PRIVATE",
+      "10"
+    ],
+    "status": 404,
+    "response": {
+      "code": "not_found"
+    },
+    "template": "/v1/catalog/items/{sku}/price/{quantity}",
+    "path": {
+      "sku": "DEMO-PRIVATE",
+      "quantity": 10
+    }
+  },
+  {
+    "id": "no-effective-price",
+    "actor": "demo-a",
+    "args": [
+      "price",
+      "DEMO-EXPIRED",
+      "10"
+    ],
+    "status": 404,
+    "response": {
+      "code": "not_found"
+    },
+    "template": "/v1/catalog/items/{sku}/price/{quantity}",
+    "path": {
+      "sku": "DEMO-EXPIRED",
+      "quantity": 10
+    }
+  },
+  {
+    "id": "price-source-offline",
+    "actor": "demo-a",
+    "args": [
+      "price",
+      "DEMO-OFFLINE",
+      "10"
+    ],
+    "status": 503,
+    "response": {
+      "code": "upstream_unavailable"
+    },
+    "template": "/v1/catalog/items/{sku}/price/{quantity}",
+    "path": {
+      "sku": "DEMO-OFFLINE",
+      "quantity": 10
+    }
+  }
+]

@@ -59,3 +59,27 @@ The amount stays a string in Go as well.
 Run `python tests/contract/gateway_e2e.py --with-go` from the repository
 root to include Go in the shared tests, and `go test ./...` from `sdk/go`
 for the Go-specific checks.
+
+## Product card and dealer unit price
+
+With the local gateway running, reuse the same environment variables:
+
+~~~bash
+php examples/standalone/bin/gateway product DEMO-SKU
+php examples/standalone/bin/gateway price DEMO-SKU 10
+php tests/laravel/artisan netsis:gateway product DEMO-SKU
+php tests/laravel/artisan netsis:gateway price DEMO-SKU 10
+~~~
+
+Product cards include name, barcode, unit, active flag and attributes.
+A barcode is text and keeps leading zeros; inventory is read separately.
+
+Quotes accept whole quantities from 1 through 1,000,000. Dealer A pays
+TRY 1,200 per unit at 9 and TRY 1,100 at 10; dealer B pays TRY 1,350 at 10.
+These are synthetic, tax-exclusive unit prices. Minor-unit amounts stay
+as text. A missing effective price or a hidden product returns 404; an
+unverifiable source returns 503. A quote does not authorize an order.
+
+Standalone PHP and Laravel cover these two new operations. Node and Go
+keep their existing stock support; their new-operation adapters are not
+part of this slice. Test with `python tests/contract/catalog_e2e.py`.
