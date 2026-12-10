@@ -47,3 +47,5 @@ After both Composer installs, run `php tests/parity.php` from the repo root. The
 [Order risk preview](docs/en/order-risk-preview.md)
 
 [Simulated order admission and reconciliation](docs/en/order-admission.md)
+
+[Standalone JSON bridge for legacy PHP](docs/en/legacy-php-file-bridge.md)
