@@ -55,6 +55,11 @@ final class NetOpenXServiceProvider extends ServiceProvider
         Artisan::command('netsis:price:show {sku} {quantity}', function () use ($emit): int {
             return $emit($this, 'price:show', [$this->argument('sku'), $this->argument('quantity')]);
         })->purpose('Read a dealer-specific unit quote from the local mock');
+        Artisan::command('netsis:order:preview {sku} {quantity} {warehouse}', function () use ($emit): int {
+            return $emit($this, 'order:preview', [
+                $this->argument('sku'), $this->argument('quantity'), $this->argument('warehouse'),
+            ]);
+        })->purpose('Preview a mock stock, quote and credit decision without placing an order');
         Artisan::command('netsis:account:show {code}', function () use ($emit): int {
             return $emit($this, 'account:show', [$this->argument('code')]);
         })->purpose('Read a customer/vendor account from the local mock only');

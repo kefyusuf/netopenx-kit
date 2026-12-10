@@ -43,3 +43,5 @@ After both Composer installs, run `php tests/parity.php` from the repo root. The
 [Catalog and warehouse availability guide](docs/en/catalog-and-warehouse-stock.md)
 
 [Dealer accounts and pricing guide](docs/en/dealer-and-pricing.md)
+
+[Order risk preview](docs/en/order-risk-preview.md)
