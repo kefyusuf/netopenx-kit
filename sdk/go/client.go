@@ -150,7 +150,7 @@ func (c *Client) get(ctx context.Context, path string, protected bool, dest any,
 		return invalid
 	}
 	for _, key := range expectedFields {
-		if _, ok := shape[key]; !ok {
+		if value, ok := shape[key]; !ok || (key != "barcode" && string(value) == "null") {
 			return invalid
 		}
 	}

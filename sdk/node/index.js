@@ -6,6 +6,15 @@ const observed = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z(?![\s\S])/;
 const errors = { 400: 'invalid_input', 401: 'unauthenticated', 404: 'not_found', 503: 'upstream_unavailable' };
 const code = (s) => typeof s === 'string' && identifier.test(s);
 
+const unitPrice = /^(?:0|[1-9][0-9]{0,17})(?![\s\S])/;
+const currencyCode = /^[A-Z]{3}(?![\s\S])/;
+const barcode = /^[0-9]{1,32}(?![\s\S])/;
+const attributeKey = /^[a-z][a-z0-9_-]{0,31}(?![\s\S])/;
+const text = (value) => typeof value === 'string' && value.trim() !== '' && Array.from(value).length <= 200;
+const wholeQuantity = (value) => Number.isInteger(value) && value >= 1 && value <= 1000000;
+const utc = (value) => typeof value === 'string' && observed.test(value) &&
+  Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value.slice(0, -1) + '.000Z';
+
 export class GatewayError extends Error {
   constructor(code) {
     super(code);
@@ -45,6 +54,37 @@ export class GatewayClient {
         new Date(body.observed_at).toISOString() !== body.observed_at.slice(0, -1) + '.000Z') {
       throw new GatewayError('invalid_response');
     }
+    return body;
+  }
+
+  async product(sku) {
+    if (!code(sku)) throw new GatewayError('invalid_input');
+    const body = await this.#get('/v1/catalog/items/' + sku, true);
+    const attributes = body.attributes;
+    if (Object.keys(body).length !== 6 || body.sku !== sku || !text(body.name) ||
+        !(body.barcode === null || (typeof body.barcode === 'string' && barcode.test(body.barcode))) ||
+        !code(body.unit) || typeof body.active !== 'boolean' || !attributes ||
+        typeof attributes !== 'object' || Array.isArray(attributes) || Object.keys(attributes).length > 16 ||
+        !Object.entries(attributes).every(([key, value]) => attributeKey.test(key) && text(value))) {
+      throw new GatewayError('invalid_response');
+    }
+    return body;
+  }
+
+  async price(sku, count) {
+    if (!code(sku) || !wholeQuantity(count)) throw new GatewayError('invalid_input');
+    const body = await this.#get('/v1/catalog/items/' + sku + '/price/' + String(count), true);
+    if (Object.keys(body).length !== 10 || body.sku !== sku || body.quantity !== count ||
+        !wholeQuantity(body.min_quantity) || body.min_quantity > count || !code(body.unit) ||
+        typeof body.unit_price_minor !== 'string' || !unitPrice.test(body.unit_price_minor) ||
+        typeof body.currency !== 'string' || !currencyCode.test(body.currency) ||
+        !Number.isInteger(body.vat_basis_points) || body.vat_basis_points < 0 || body.vat_basis_points > 10000 ||
+        typeof body.vat_included !== 'boolean' || !utc(body.effective_at) || !utc(body.valid_until) ||
+        body.effective_at >= body.valid_until) {
+      throw new GatewayError('invalid_response');
+    }
+    const now = Date.now();
+    if (now < Date.parse(body.effective_at) || now >= Date.parse(body.valid_until)) throw new GatewayError('not_found');
     return body;
   }
 
@@ -94,6 +134,10 @@ export async function runGatewayCommand(args, url, token) {
     const client = new GatewayClient(url, token);
     if (args.length === 1 && args[0] === 'health') return [0, await client.health()];
     if (args.length === 3 && args[0] === 'stock') return [0, await client.stock(args[1], args[2])];
+    if (args.length === 2 && args[0] === 'product') return [0, await client.product(args[1])];
+    if (args.length === 3 && args[0] === 'price' && /^[1-9][0-9]{0,6}(?![\s\S])/.test(args[2])) {
+      return [0, await client.price(args[1], Number(args[2]))];
+    }
     throw new GatewayError('invalid_input');
   } catch (err) {
     if (!(err instanceof GatewayError)) throw err;

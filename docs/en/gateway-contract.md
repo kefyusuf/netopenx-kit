@@ -80,6 +80,7 @@ These are synthetic, tax-exclusive unit prices. Minor-unit amounts stay
 as text. A missing effective price or a hidden product returns 404; an
 unverifiable source returns 503. A quote does not authorize an order.
 
-Standalone PHP and Laravel cover these two new operations. Node and Go
-keep their existing stock support; their new-operation adapters are not
-part of this slice. Test with `python tests/contract/catalog_e2e.py`.
+Standalone PHP, Laravel, Node.js and Go support both operations.
+The [Node.js quickstart](../../sdk/node/README.md) uses one package for JS
+and TS. Check all five consumers with
+`python tests/contract/catalog_e2e.py --with-go`.

@@ -4,6 +4,8 @@
 
 **v0.2.0-alpha.1:** Bu sürüm yalnızca yerel sahte ERP ile çalışır. Gerçek Netsis kimlik doğrulaması, alan eşleşmesi ve canlı okuma/yazma bu sürümde yoktur. Paket Logo Yazılım tarafından yayımlanmamıştır.
 
+[Node.js / JavaScript / TypeScript hızlı başlangıç](sdk/node/README.md) · [Türkçe köprü rehberi](docs/tr/ag-gecidi-sozlesmesi.md)
+
 ## 1. Laravel’siz çalıştır
 
 PHP 8.3+ CLI, cURL uzantısı ve Composer 2 gerekir. Bu sürüm PHP 8.4.28 üzerinde test edildi. ZIP’i açıp proje kökünde iki terminal kullanın.
