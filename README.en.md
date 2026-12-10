@@ -20,18 +20,33 @@ Open [localhost:8780](http://127.0.0.1:8780) to see two price tiers for the same
 
 ## Try your SDK
 
-Each row runs a working example. Start from the repository root. The shared fixture uses Python 3.12 and PHP 8.4 CLI (cURL, PDO SQLite, mbstring). See the respective guide for Composer setup and each language’s prerequisites.
+From the checkout, start the shared synthetic services in one terminal:
 
-| SDK | Run the same scenarios | Guide |
+~~~sh
+bash sdk/php/services/local-fixtures.sh
+~~~
+
+In a second terminal at the repository root:
+
+~~~sh
+export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747 NETOPENX_GATEWAY_TOKEN=demo-a
+~~~
+
+Then run the native command for your SDK. See its guide for runtime
+requirements and Composer setup for PHP or Laravel. For TypeScript, replace
+`node-js/demo.mjs` with `node-ts/demo.mts` in the Node.js command.
+
+| SDK | Example command | Guide |
 | --- | --- | --- |
-| PHP | `python sdk/conformance/demo_parity.py php` | [PHP CLI](sdk/php/README.md) |
-| Laravel | `python sdk/conformance/demo_parity.py laravel` | [Artisan](sdk/laravel/README.md) |
-| Node.js, JavaScript / TypeScript | `python sdk/conformance/demo_parity.py node-js node-ts` | [Node.js](sdk/node/README.md) |
-| Go | `python sdk/conformance/demo_parity.py go` | [Go](sdk/go/README.md) |
-| Ruby | `python sdk/conformance/demo_parity.py ruby` | [Ruby](sdk/ruby/README.md) |
-| Rust | `python sdk/conformance/demo_parity.py rust` | [Rust](sdk/rust/README.md) |
+| PHP | `php sdk/php/examples/standalone/bin/gateway profile` | [PHP CLI](sdk/php/README.md) |
+| Laravel | `php sdk/laravel/test-app/artisan netsis:demo profile` | [Artisan](sdk/laravel/README.md) |
+| Node.js, JavaScript / TypeScript | `node sdk/node/examples/node-js/demo.mjs profile` | [Node.js](sdk/node/README.md) |
+| Go | `go -C sdk/go run ./examples/synthetic profile` | [Go](sdk/go/README.md) |
+| Ruby | `ruby sdk/ruby/examples/demo.rb profile` | [Ruby](sdk/ruby/README.md) |
+| Rust | `cargo run --locked --manifest-path sdk/rust/Cargo.toml --example parity -- profile` | [Rust](sdk/rust/README.md) |
 
-Add `--show-results` to print the synthetic JSON responses.
+[The shared fixture guide](docs/en/local-fixtures.md) also shows how to
+opt in to simulated order writes. SDK demos do not require Python.
 
 Shared flow: product card, warehouse stock and tier pricing → dealer orders, pending approval, statement, future-due open documents and top products → dealer profile and credit preview → order submission, replay and lost-response reconciliation. For example, a denied order creates no document and a lost response is resolved without a second write.
 

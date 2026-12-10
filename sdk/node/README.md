@@ -15,7 +15,7 @@ Use Node.js 24+ and PHP 8.3+ CLI. From the repository root, start the demo
 in one terminal and leave it running:
 
 ~~~sh
-php -S 127.0.0.1:8747 -t sdk/php/services/gateway/public sdk/php/services/gateway/router.php
+bash sdk/php/services/local-fixtures.sh
 ~~~
 
 In another terminal, from the same directory:
@@ -67,8 +67,12 @@ Synthetic write and reconciliation are opt-in and live under the separate [Node.
 
 ## Full synthetic demo
 
-Run both JavaScript and TypeScript against identical local fixture cases from the repository root. The TypeScript entry point uses the same client and typed result, not a separate runtime implementation. The write lab is isolated from the read-only dashboard.
+Start the [shared local fixture](../../docs/en/local-fixtures.md) and set the read environment.
+JavaScript and TypeScript use the same SDK:
 
 ~~~sh
-python sdk/conformance/demo_parity.py node-js node-ts --show-results
+node sdk/node/examples/node-js/demo.mjs profile
+node sdk/node/examples/node-ts/demo.mts insights 2026-12-01 2026-12-10 TRY
 ~~~
+
+To try order submission and reconciliation, follow the guide’s `--order-lab` step.

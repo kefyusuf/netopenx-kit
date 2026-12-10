@@ -10,26 +10,15 @@ Node.js example.
 
 ## Try one SDK
 
-Run the example from the repository root. The shared fixture requires
-Python 3.12 and PHP 8.4 CLI (cURL, PDO SQLite and mbstring). Use Node.js 24+,
-Go 1.25+, Ruby 3.3 or Rust 1.96 as applicable. On Windows use Bash/WSL for
-the full acceptance suite. Before running the PHP or Laravel examples,
-install the corresponding dependencies:
+[Start the shared fixture](local-fixtures.md) and use the [SDK’s native command](../../README.en.md#try-your-sdk). Python is only required for the automated comparison below.
 
-~~~sh
-composer install --working-dir=sdk/php/examples/standalone
-composer install --working-dir=sdk/laravel/test-app
-~~~
+## Cross-SDK comparison
 
-~~~sh
-python sdk/conformance/demo_parity.py node-js --show-results
-~~~
-
-Replace `node-js` with `php`, `laravel`, `node-ts`, `go`, `ruby` or
-`rust`. Each run starts and cleans up three loopback fixture services and
-disposable SQLite state; it needs no ERP credentials. The read and order
-services use separate fixtures, so the confirmed-zero read does not define
-the order simulator’s initial inventory.
+`python sdk/conformance/demo_parity.py all` calls each SDK’s own example
+and compares the same expected outcomes. To run a subset pick any of
+`php`, `laravel`, `node-js`, `node-ts`, `go`, `ruby`, or `rust`.
+Add `--show-results` to display synthetic responses. The comparison creates
+disposable state per SDK and stops only the processes it starts.
 
 ## What every SDK verifies
 

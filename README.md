@@ -20,18 +20,33 @@ docker compose up --build
 
 ## Kendi SDK’nla dene
 
-Her satır gerçek bir örneği çalıştırır. Repo kökünden başla. Ortak fixture için Python 3.12 ve PHP 8.4 CLI (cURL, PDO SQLite, mbstring) gerekir. Composer kurulumu ve her dilin ek gereksinimleri uygulama rehberinde.
+Repoyu klonladıktan sonra ortak sentetik servisleri bir terminalde başlat:
 
-| SDK | Aynı senaryoları çalıştır | Kullanım rehberi |
+~~~sh
+bash sdk/php/services/local-fixtures.sh
+~~~
+
+İkinci terminalde, repo kökünden:
+
+~~~sh
+export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747 NETOPENX_GATEWAY_TOKEN=demo-a
+~~~
+
+Sonra kendi SDK komutunu çalıştır. Ek gereksinimler ve PHP/Laravel için
+Composer kurulumu ilgili rehberde. TypeScript için Node.js satırındaki
+`node-js/demo.mjs` yolunu `node-ts/demo.mts` ile değiştir.
+
+| SDK | Örnek komut | Kullanım rehberi |
 | --- | --- | --- |
-| PHP | `python sdk/conformance/demo_parity.py php` | [PHP CLI](sdk/php/README.md) |
-| Laravel | `python sdk/conformance/demo_parity.py laravel` | [Artisan](sdk/laravel/README.md) |
-| Node.js, JavaScript / TypeScript | `python sdk/conformance/demo_parity.py node-js node-ts` | [Node.js](sdk/node/README.tr.md) |
-| Go | `python sdk/conformance/demo_parity.py go` | [Go](sdk/go/README.md) |
-| Ruby | `python sdk/conformance/demo_parity.py ruby` | [Ruby](sdk/ruby/README.md) |
-| Rust | `python sdk/conformance/demo_parity.py rust` | [Rust](sdk/rust/README.md) |
+| PHP | `php sdk/php/examples/standalone/bin/gateway profile` | [PHP CLI](sdk/php/README.md) |
+| Laravel | `php sdk/laravel/test-app/artisan netsis:demo profile` | [Artisan](sdk/laravel/README.md) |
+| Node.js, JavaScript / TypeScript | `node sdk/node/examples/node-js/demo.mjs profile` | [Node.js](sdk/node/README.tr.md) |
+| Go | `go -C sdk/go run ./examples/synthetic profile` | [Go](sdk/go/README.md) |
+| Ruby | `ruby sdk/ruby/examples/demo.rb profile` | [Ruby](sdk/ruby/README.md) |
+| Rust | `cargo run --locked --manifest-path sdk/rust/Cargo.toml --example parity -- profile` | [Rust](sdk/rust/README.md) |
 
-Senaryoların JSON çıktısını görmek için komuta `--show-results` ekle.
+[Sentetik fixture rehberi](docs/tr/yerel-fixture.md) isteğe bağlı sipariş yazma
+simülatörünü de gösterir. Demo komutları için Python gerekmez.
 
 Ortak akış: ürün kartı, depo stoku ve kademeli fiyat → bayi siparişleri, bekleyen onay, cari hareketler, vadesi gelmemiş evrak ve en çok alınan ürünler → bayi profili ve limit ön kontrolü → sipariş aktarımı, tekrar önleme ve kayıp yanıt sonrası mutabakat. Örneğin limit yetersizken sipariş belgesi oluşmadığı, yanıt kaybolduğunda ise ikinci yazma yapmadan belgenin bulunduğu kontrol edilir.
 

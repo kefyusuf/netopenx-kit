@@ -9,26 +9,15 @@ kalır. Docker bayi paneli ayrı, salt okunur bir Node.js örneğidir.
 
 ## Tek bir SDK ile dene
 
-Repo kökünde aşağıdaki örneği çalıştır. Python 3.12 ve PHP 8.4 CLI
-(cURL, PDO SQLite ve mbstring) gerekir. Node.js için 24+, Go için 1.25+,
-Ruby için 3.3, Rust için 1.96 kullan. Windows’ta tam kabul testi için
-Bash/WSL kullan. PHP ve Laravel senaryolarından önce ilgili örneğin
-bağımlılıklarını kur:
+[Ortak fixture’ı başlat](yerel-fixture.md) ve [SDK’nın yerel komutunu](../../README.md#kendi-sdknla-dene) çalıştır. Python yalnızca aşağıdaki otomatik karşılaştırmada gerekir.
 
-~~~sh
-composer install --working-dir=sdk/php/examples/standalone
-composer install --working-dir=sdk/laravel/test-app
-~~~
+## Diller arası karşılaştırma
 
-~~~sh
-python sdk/conformance/demo_parity.py node-js --show-results
-~~~
-
-`node-js` yerine `php`, `laravel`, `node-ts`, `go`, `ruby` veya
-`rust` yazabilirsin. Her çalıştırma üç yerel fixture servisini ve geçici
-SQLite dosyalarını kendi başlatır ve temizler; ERP bilgisi istemez.
-Okuma ve sipariş simülatörleri farklı fixture’lar kullanır; okuma
-senaryosundaki sıfır stok, yazma denemesinin başlangıç stokunu belirlemez.
+`python sdk/conformance/demo_parity.py all` her SDK’nın kendi örneğini
+çağırır ve aynı çıktıları karşılaştırır. Hepsi yerine `php`, `laravel`,
+`node-js`, `node-ts`, `go`, `ruby` veya `rust` seçebilirsin.
+`--show-results` eklemek sentetik yanıtları listeler. Çalıştırıcı her SDK
+için yeni geçici durum açar ve yalnız kendi servislerini temizler.
 
 ## Her SDK’da doğrulanan işler
 
