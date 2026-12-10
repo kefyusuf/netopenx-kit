@@ -2,17 +2,43 @@
 
 [English](../en/local-fixtures.md)
 
-Bash/WSL ve PHP 8.4 CLI (cURL, PDO SQLite) gerekir. Bu servisleri bir kez
-başlattığında herhangi bir SDK kendi yerel komutuyla bağlanabilir. Diğer
-diller, Docker ve Python gerekmez. ERP hesabı veya müşteri verisi kullanılmaz.
+Ortak servisleri Docker ile veya bilgisayarında doğrudan başlatabilirsin.
+Her SDK örneği kendi çalışma ortamını kullanır. ERP hesabı ve müşteri verisi gerekmez.
 
-## Varsayılan: yalnızca okuma
+## Docker ile (PowerShell, Bash veya WSL)
 
-İlk terminalde, repo kökünden:
+Docker Engine 28+ veya güncel Docker Desktop ve Compose gerekir. Repo kökünde:
+
+~~~sh
+docker compose -f compose.fixtures.yaml up --build -d --wait
+~~~
+
+Salt okunur ağ geçidi: `http://127.0.0.1:8747`. Ana makinede PHP veya
+Bash gerekmez; iç mock sunucusu dışarı açılmaz. Panel ayrı kalır ve
+`docker compose up --build` ile 8780’de çalışmaya devam eder.
+
+Sipariş simülasyonunu da açmak için:
+
+~~~sh
+docker compose -f compose.fixtures.yaml --profile orders up --build -d --wait
+~~~
+
+Sipariş servisi yalnızca bu profil açıkken `http://127.0.0.1:8748` üzerinde
+yayımlanır. Geçici SQLite verisi konteyner durduğunda silinir. İkisini de durdurmak için:
+
+~~~sh
+docker compose -f compose.fixtures.yaml --profile orders down
+~~~
+
+## Docker olmadan (Bash veya WSL)
+
+PHP 8.4+ CLI, cURL ve PDO SQLite gerekir. Repo kökünde salt okunur modu başlat:
 
 ~~~sh
 bash sdk/php/services/local-fixtures.sh
 ~~~
+
+## SDK’yı bağla
 
 İkinci terminalde:
 
@@ -26,7 +52,7 @@ gösterir, sipariş yazmaz.
 
 ## İsteğe bağlı: sipariş simülasyonu
 
-İlk terminalde mevcut servisi Ctrl+C ile durdur ve açıkça yazma simülatörüyle başlat:
+Docker’sız çalıştırıyorsan ilk terminalde servisi Ctrl+C ile durdur ve yazma simülatörüyle başlat:
 
 ~~~sh
 bash sdk/php/services/local-fixtures.sh --order-lab
@@ -45,7 +71,7 @@ yazmadan mutabakatı gösterir. Diğer SDK’larda kendi örnek komutunu kullan.
 Ctrl+C yalnızca bu çalıştırıcının süreçlerini durdurur ve geçici durumu
 temizler. Her çalıştırmada yeni veriyle başlarsın.
 
-Servisler yalnızca `127.0.0.1` üzerinde çalışır. Port çakışırsa ilk
+Servisler yalnızca `127.0.0.1` üzerinde çalışır. Docker’sız başlatmada port çakışırsa ilk
 terminalde `NETOPENX_MOCK_PORT`, `NETOPENX_GATEWAY_PORT` veya
 `NETOPENX_ORDER_LAB_PORT` değiştir; ikinci terminalde kullandığın URL’yi buna
 göre güncelle. Windows PowerShell’de ortam değişkenleri için `$env:AD = 'değer'`

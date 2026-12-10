@@ -1,0 +1,15 @@
+**
+!src/
+!src/**
+!services/
+!services/local-fixtures.sh
+!services/gateway/
+!services/gateway/**
+!services/order-lab/
+!services/order-lab/**
+!services/docker/
+!services/docker/health.sh
+!services/docker/launch.sh
+!tests/
+!tests/mock-router.php
+!tests/mock-admission.php

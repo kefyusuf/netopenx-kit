@@ -2,17 +2,44 @@
 
 [Türkçe](../tr/yerel-fixture.md)
 
-Requires Bash/WSL and PHP 8.4 CLI with cURL and PDO SQLite. Start the
-services once, then run any SDK’s native command. No other SDK runtime,
-Docker, Python, ERP account or customer data is required.
+Start the shared services with Docker or directly on your machine.
+Each SDK example uses its own runtime. No ERP account or customer data is needed.
 
-## Default: read only
+## Docker (PowerShell, Bash, or WSL)
 
-Start from the repository root in one terminal:
+Requires Docker Engine 28+ or a current Docker Desktop with Compose. From the repo root:
+
+~~~sh
+docker compose -f compose.fixtures.yaml up --build -d --wait
+~~~
+
+The read-only gateway is at `http://127.0.0.1:8747`. No host PHP or Bash is
+required, and the internal mock is not published. The dashboard remains
+separate; `docker compose up --build` still serves it on port 8780.
+
+To opt in to simulated orders:
+
+~~~sh
+docker compose -f compose.fixtures.yaml --profile orders up --build -d --wait
+~~~
+
+The order service is published at `http://127.0.0.1:8748` only when the
+profile is enabled. Its temporary SQLite state is discarded when the
+container stops. To stop both services:
+
+~~~sh
+docker compose -f compose.fixtures.yaml --profile orders down
+~~~
+
+## Without Docker (Bash or WSL)
+
+Requires PHP 8.4+ CLI with cURL and PDO SQLite. From the repo root, start read-only mode:
 
 ~~~sh
 bash sdk/php/services/local-fixtures.sh
 ~~~
+
+## Connect your SDK
 
 In another terminal:
 
@@ -26,7 +53,7 @@ credit decision without creating an order.
 
 ## Opt in: simulated order writes
 
-Stop the running fixture with Ctrl+C, then explicitly enable the write lab:
+For native mode, stop the running fixture with Ctrl+C, then enable the write lab:
 
 ~~~sh
 bash sdk/php/services/local-fixtures.sh --order-lab
@@ -45,7 +72,7 @@ without a second write. Substitute your SDK’s command as needed. Ctrl+C
 stops only this launcher’s processes and cleans up disposable state. A
 new launch starts with fresh state.
 
-All listeners bind to `127.0.0.1`. Set `NETOPENX_MOCK_PORT`,
+All listeners bind to `127.0.0.1`. In native mode, set `NETOPENX_MOCK_PORT`,
 `NETOPENX_GATEWAY_PORT` or `NETOPENX_ORDER_LAB_PORT` to avoid port conflicts
 and update the client URLs accordingly. In PowerShell use
 `$env:NAME = 'value'` for the environment variables (if using WSL, run

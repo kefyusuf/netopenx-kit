@@ -11,11 +11,11 @@ It is private and is not published to npm. It is not a browser SDK.
 
 ## Run the examples from a fresh checkout
 
-Use Node.js 24+ and PHP 8.4+ CLI with cURL and PDO SQLite for the shared
-fixture. From the repository root, start it in one terminal and leave it running:
+Use Node.js 24+. From the repository root, start the shared fixture in Docker
+without host PHP, or use the [native instructions](../../docs/en/local-fixtures.md):
 
 ~~~sh
-bash sdk/php/services/local-fixtures.sh
+docker compose -f compose.fixtures.yaml up --build -d --wait
 ~~~
 
 In another terminal, from the same directory:

@@ -4,16 +4,16 @@
 
 [English](README.md)
 
-JavaScript ve TypeScript aynı ESM paketini kullanır. Bu demo için Node.js 24+
-ve ortak fixture için PHP 8.4+ CLI (cURL ve PDO SQLite) gerekir.
+JavaScript ve TypeScript aynı ESM paketini kullanır. Demo için Node.js 24+ gerekir.
 Composer kurulumu, npm kurulumu ve Netsis bağlantısı gerekmez.
 
 ## 1. Sahte servisi başlat
 
-Repo kökünde bir terminal aç ve sunucuyu çalışır bırak:
+Repo kökünde Docker ile başlat. Ana makineye PHP kurman gerekmez.
+[Docker’sız yol da var.](../../docs/tr/yerel-fixture.md#docker-olmadan-bash-veya-wsl)
 
 ~~~sh
-bash sdk/php/services/local-fixtures.sh
+docker compose -f compose.fixtures.yaml up --build -d --wait
 ~~~
 
 ## 2. JavaScript ve TypeScript örneklerini çalıştır
