@@ -47,7 +47,7 @@ In another terminal:
 export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747 NETOPENX_GATEWAY_TOKEN=demo-a
 ~~~
 
-Run the [command for your SDK](../../README.en.md#try-your-sdk). For example,
+Run the [command in your SDK’s guide](../../README.en.md#sdk-guides). For example,
 `ruby sdk/ruby/examples/demo.rb credit-preview DEMO-SKU 5 W1` shows a denied
 credit decision without creating an order.
 

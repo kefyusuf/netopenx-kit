@@ -9,7 +9,7 @@ kalır. Docker bayi paneli ayrı, salt okunur bir Node.js örneğidir.
 
 ## Tek bir SDK ile dene
 
-[Ortak fixture’ı başlat](yerel-fixture.md) ve [SDK’nın yerel komutunu](../../README.md#kendi-sdknla-dene) çalıştır.
+[Ortak fixture’ı başlat](yerel-fixture.md) ve [SDK rehberindeki komutu](../../README.md#sdk-rehberleri) çalıştır.
 
 ## Sentetik örneklerin kapsamı
 

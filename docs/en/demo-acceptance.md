@@ -10,7 +10,7 @@ Node.js example.
 
 ## Try one SDK
 
-[Start the shared fixture](local-fixtures.md) and use the [SDK’s native command](../../README.en.md#try-your-sdk).
+[Start the shared fixture](local-fixtures.md) and use the [command in your SDK’s guide](../../README.en.md#sdk-guides).
 
 ## Synthetic example coverage
 
