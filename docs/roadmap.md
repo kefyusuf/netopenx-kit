@@ -17,25 +17,20 @@ Türkçe ve İngilizce kullanım rehberleri aynı örneklerden beslenir. Gerçek
 
 The synthetic baseline includes catalog, dealer pricing and credit, order submission and reconciliation, legacy bridge, and the [five dealer panel reads](en/dealer-panel.md). No production NetOpenX behavior has been verified.
 
-## Çok dilli demo için kalan işler / Remaining multi-language demo work
+## Sentetik sürümün bitiş ölçütleri / Synthetic release criteria
 
-1. **Node.js, JavaScript, TypeScript önce:** Beş panel okuması ortak sözleşmeye
-   bağlı. Bayi profili ve danışma amaçlı limit ön kontrolü ayrı yerel risk
-   simülatöründe çalışır.
-   Bir ön kontrol sipariş yazma izni vermez. Eski PHP/SQLite örneğindeki
-   mutabakat ve idempotency kurallarını yeniden yazmadan kullanın.
-2. **İstemci kapsamı:** Düz PHP/Laravel mevcut işlem örneklerini korur; ortak
-   ağ geçidindeki uçlar için istemci desteği açıkça belgelenir. Yeni diller
-   (ör. Rust ve Ruby) küçük bir okuma dilimi ve ortak testlerle eklenebilir;
-   desteklenmeyen uçları varmış gibi göstermeyin.
-3. **Demo bitiş kontrolü:** Temiz kopyada iki dilli kurulum talimatları,
-   sözleşme testleri, kesinti davranışı, örnek istemci kapsamı ve sahte
-   siparişin tekrar yazılmaması doğrulanır. Repo ve paket yayını ayrı karardır.
-4. **Gerçek ERP geçidi:** [Ayrı test firması](https://github.com/kefyusuf/netopenx-kit/issues/10)
-   olmadan canlı yazma, limit onayı veya Netsis sürüm uyumluluğu iddia edilmez.
+- [Kapsam matrisi ve temiz kurulum testi](tr/demo-kabul.md): her dil ve
+  örneğin neyi kapsadığı açık. Ruby/Rust sağlık ve stok ile sınırlı.
+- Beş bayi okuması, fiyat ve salt okunur limit ön kontrolü Node.js'te var.
+  JavaScript ve TypeScript tek paketi kullanır. Yazma simülatörü ayrı ve
+  varsayılan olarak kapalıdır.
+- Sentetik kabul testi: bilinen sıfır ile doğrulanamayan stok farklıdır,
+  bayi verileri ayrıdır, kayıp yanıttan sonra ikinci sipariş yazılmaz,
+  eski PHP köprüsü mevcut uygulamaya bağımlılık eklemez.
+- [Ayrı test firması (#10)](https://github.com/kefyusuf/netopenx-kit/issues/10)
+  olmadan canlı yazma, limit onayı veya Netsis sürüm uyumluluğu iddia edilmez.
+  Depo ve paket yayını ayrı karardır.
 
-Keep JavaScript and TypeScript first-class through one Node.js SDK. Dealer
-profile and advisory credit preview are available in the local simulator. Next, verify the shared
-contract and documented client coverage. Rust and Ruby can join through
-a small, independently tested read slice. Live validation and publishing
-remain separate from completing the synthetic demo.
+The [demo coverage and acceptance guide](en/demo-acceptance.md) defines
+the completed synthetic scope. Live validation starts only with a separate
+test company; open-source or package publication is not part of this gate.
