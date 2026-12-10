@@ -42,7 +42,7 @@ Ctrl+C kullanın.
   olarak göstermez. Doğrulanmış katalog verisini göstermeye devam eder.
   URL ile bayi değiştirilemez; sunucu tek bir sahte bayi kullanır.
 
-Bu örnek canlı Netsis, gerçek bayi girişi, sipariş yazma veya limit kontrolü
+Bu örnek canlı Netsis, gerçek bayi girişi, sipariş yazma veya gerçek limit kontrolü
 kullanmaz. Geçmiş siparişler yazma demosunun kayıtlarına bağlı değildir.
 [PHP/Laravel bayi paneli ve finans örnekleri](../../docs/tr/bayi-paneli.md)
 
@@ -59,3 +59,23 @@ açık toplam ayrı hesaplanır; vadesi bugün olan evrak dahil değildir.
 Ürün sıralamasında DEMO-SKU için 9,500 adet, iadeler düşüldükten sonraki
 net miktardır. Cari veri okunamazsa panel doğrulanmış sipariş ve katalog
 bilgilerini korur. Ek test: `python tests/contract/dealer_insights_e2e.py`.
+
+## Bayi profili ve limit ön kontrolü (isteğe bağlı)
+
+PHP cURL uzantısı gerekir. Üçüncü terminalde, repo kökünden
+`php -S 127.0.0.1:8746 tests/mock-router.php` komutuyla ayrı yerel risk
+simülatörünü başlatın. Yazma simülatörü bu kullanımda kapalıdır:
+`NETOPENX_MOCK_ORDER_DB` tanımlamayın.
+
+Ağ geçidini çalıştıran terminalde, yeniden başlatmadan önce:
+
+- PowerShell: `$env:NETOPENX_PREVIEW_FIXTURE_URL = 'http://127.0.0.1:8746'`
+- Bash/WSL: `export NETOPENX_PREVIEW_FIXTURE_URL=http://127.0.0.1:8746`
+
+Panelde **Bayi profili ve limit ön kontrolü** bağlantısını açın. Üç adet
+4.320,00 TL ile 6.000,00 TL limit içinde; beş adet 7.200,00 TL ile limit
+dışındadır. Bu ekran katalog sayfasından ayrı sahte veri kullanır. Sonuç
+uygun olsa bile sipariş yazma yetkisi vermez. Ayar yoksa katalog paneli
+çalışır, ön kontrol ekranı kaynağın doğrulanamadığını gösterir.
+
+HTTP testi: `python tests/contract/dealer_credit_e2e.py`.

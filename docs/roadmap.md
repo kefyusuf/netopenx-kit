@@ -15,12 +15,13 @@ Türkçe ve İngilizce kullanım rehberleri aynı örneklerden beslenir. Gerçek
 
 ## English summary
 
-The synthetic baseline includes, catalog, dealer pricing and credit, order submission and reconciliation, legacy bridge, and the [five dealer panel reads](en/dealer-panel.md). No production NetOpenX behavior has been verified.
+The synthetic baseline includes catalog, dealer pricing and credit, order submission and reconciliation, legacy bridge, and the [five dealer panel reads](en/dealer-panel.md). No production NetOpenX behavior has been verified.
 
 ## Çok dilli demo için kalan işler / Remaining multi-language demo work
 
 1. **Node.js, JavaScript, TypeScript önce:** Beş panel okuması ortak sözleşmeye
-   bağlı. Sonraki dilim bayi profili ve danışma amaçlı limit ön kontrolü.
+   bağlı. Bayi profili ve danışma amaçlı limit ön kontrolü ayrı yerel risk
+   simülatöründe çalışır.
    Bir ön kontrol sipariş yazma izni vermez. Eski PHP/SQLite örneğindeki
    mutabakat ve idempotency kurallarını yeniden yazmadan kullanın.
 2. **İstemci kapsamı:** Düz PHP/Laravel mevcut işlem örneklerini korur; ortak
@@ -33,8 +34,8 @@ The synthetic baseline includes, catalog, dealer pricing and credit, order submi
 4. **Gerçek ERP geçidi:** [Ayrı test firması](https://github.com/kefyusuf/netopenx-kit/issues/10)
    olmadan canlı yazma, limit onayı veya Netsis sürüm uyumluluğu iddia edilmez.
 
-Keep JavaScript and TypeScript first-class through one Node.js SDK. Next,
-add dealer profile and advisory credit preview, then verify the shared
+Keep JavaScript and TypeScript first-class through one Node.js SDK. Dealer
+profile and advisory credit preview are available in the local simulator. Next, verify the shared
 contract and documented client coverage. Rust and Ruby can join through
 a small, independently tested read slice. Live validation and publishing
 remain separate from completing the synthetic demo.

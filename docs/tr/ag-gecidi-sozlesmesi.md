@@ -108,3 +108,10 @@ cari hareketleri, dönem sonu itibarıyla vadesi gelmemiş açık evrakı ve en
 yapılır; eşitlikte ürün kodu sırası kullanılır. API, en küçük para birimi
 (`_minor`) ve binde bir miktar (`_milli`) değerlerini metin olarak döndürür.
 Node.js karşılığı: `client.insights('2026-12-01', '2026-12-10', 'TRY')`.
+
+## Bayi profili ve danışma amaçlı limit ön kontrolü
+
+`GET /v1/dealer/profile` ve `GET /v1/dealer/credit-preview/{sku}/{quantity}/{warehouse}`
+sunucuda seçilen sahte bayi için ayrı yerel risk simülatörünü okur.
+`write_authorized` her durumda `false`; tutarlar kuruş cinsinden metindir.
+Belirsiz sonuç izin anlamına gelmez. [Kurulum ve test](../../examples/node-dealer-panel/README.md).

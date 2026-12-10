@@ -27,6 +27,8 @@ if ($uri === '/v1/health') {
     reply(200, ['status' => 'ok', 'component' => 'gateway']);
 }
 $kind = match (true) {
+    $uri === '/v1/dealer/profile' => 'profile',
+    preg_match('~\A/v1/dealer/credit-preview/([^/]+)/([^/]+)/([^/]+)\z~', $uri, $parts) === 1 => 'preview',
     preg_match('~\A/v1/dealer/insights/([^/]+)/([^/]+)/([^/]+)\z~', $uri, $parts) === 1 => 'insights',
     preg_match('~\A/v1/dealer/orders/([^/]+)/([^/]+)/([^/]+)\z~', $uri, $parts) === 1 => 'orders',
     preg_match('~\A/v1/catalog/items/([^/]+)/warehouses/([^/]+)/stock\z~', $uri, $parts) === 1 => 'stock',
@@ -44,6 +46,10 @@ $dealer = match ($_SERVER['HTTP_AUTHORIZATION'] ?? '') {
 };
 if ($dealer === null) {
     reply(401, ['code' => 'unauthenticated']);
+}
+if (in_array($kind, ['profile', 'preview'], true)) {
+    require __DIR__.'/preview.php';
+    replyPreview($kind, $dealer, $parts ?? []);
 }
 if (in_array($kind, ['orders', 'insights'], true)) {
     // Explicit local fixture imports keep the no-Composer quickstart runnable.

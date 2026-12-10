@@ -42,7 +42,7 @@ If the fixture uses a different port, point `NETOPENX_GATEWAY_URL` to
   fixed demo dealer; the URL cannot switch it.
 
 This demo does not connect to Netsis, authenticate real dealers, write
-orders, or check credit. Historical orders are independent of the write
+orders, or check live credit. Historical orders are independent of the write
 demo. [PHP/Laravel dealer panel and finance guide](../../docs/en/dealer-panel.md)
 
 HTTP test (Python 3, no additional Python dependencies):
@@ -58,3 +58,22 @@ total is calculated separately and excludes documents due on the cutoff.
 DEMO-SKU ranks first at 9.500 units after returns. If insights cannot be
 verified, the page preserves valid orders and catalog data. Additional
 test: `python tests/contract/dealer_insights_e2e.py`.
+
+## Optional dealer profile and credit preview
+
+Requires the PHP cURL extension. In a third terminal, run
+`php -S 127.0.0.1:8746 tests/mock-router.php` at the repository root.
+Leave `NETOPENX_MOCK_ORDER_DB` unset so the write simulator stays disabled.
+
+Before restarting the gateway, set this variable in its terminal:
+
+- PowerShell: `$env:NETOPENX_PREVIEW_FIXTURE_URL = 'http://127.0.0.1:8746'`
+- Bash: `export NETOPENX_PREVIEW_FIXTURE_URL=http://127.0.0.1:8746`
+
+Open the dealer profile and credit preview link. Three units cost 4,320.00 TRY
+against 6,000.00 TRY available credit; five cost 7,200.00 TRY and are refused.
+This preview uses separate synthetic stock from the catalog page. Even
+an eligible result never authorizes a write. With the optional service disabled,
+the catalog works while the preview page reports that its source is unavailable.
+
+HTTP test: `python tests/contract/dealer_credit_e2e.py`.

@@ -105,3 +105,22 @@ test('dealer insights preserve minor units and reject numeric or wrong-currency 
   }
   await assert.rejects(client.insights('2026-12-01', '2026-12-10', 'EUR'), { code: 'invalid_input' });
 });
+
+test('credit previews reject write authorization and imprecise evidence', async (t) => {
+  const good = { status: 'eligible', reason: 'within_limit', write_authorized: false,
+    policy_version: 'demo-risk-v1', currency: 'TRY', gross_minor: '432000', available_credit_minor: '600000' };
+  let payload = good;
+  const client = await local(t, (req) => {
+    assert.equal(req.url, '/v1/dealer/credit-preview/DEMO-SKU/3/W1');
+    assert.equal(req.headers.authorization, 'Bearer demo-a');
+    return [200, payload];
+  });
+  const preview = () => client.creditPreview('DEMO-SKU', 3, 'W1');
+  assert.deepEqual(await preview(), good);
+  for (const invalid of [{ write_authorized: true }, { gross_minor: 432000 }, { reason: 'insufficient_stock' }]) {
+    payload = { ...good, ...invalid };
+    await assert.rejects(preview(), { code: 'invalid_response' });
+  }
+  payload = { status: 'indeterminate', reason: 'stock_stale', write_authorized: false, policy_version: 'demo-risk-v1' };
+  assert.deepEqual(await preview(), payload);
+});

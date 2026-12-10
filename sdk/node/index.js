@@ -153,6 +153,36 @@ export class GatewayClient {
     return body;
   }
 
+  async dealerProfile() {
+    const body = await this.#get('/v1/dealer/profile', true);
+    if (!shape(body, 5) || !code(body.dealer_id) || !code(body.account_code) ||
+        !text(body.display_name) || typeof body.active !== 'boolean' || !code(body.payment_terms_code)) {
+      throw new GatewayError('invalid_response');
+    }
+    return body;
+  }
+
+  async creditPreview(sku, quantity, warehouse) {
+    if (!code(sku) || !wholeQuantity(quantity) || !code(warehouse)) {
+      throw new GatewayError('invalid_input');
+    }
+    const body = await this.#get('/v1/dealer/credit-preview/' + sku + '/' + quantity + '/' + warehouse, true);
+    const { status, reason } = body;
+    const evidence = reason === 'within_limit' || reason === 'credit_limit_exceeded';
+    const knownDecision = (status === 'eligible' && reason === 'within_limit') ||
+      (status === 'denied' && ['credit_limit_exceeded', 'dealer_inactive', 'insufficient_stock'].includes(reason)) ||
+      (status === 'review_required' && reason === 'credit_limit_exceeded') ||
+      (status === 'indeterminate' && matches(reason, /^(dealer|stock|price|risk)_[a-z_]{1,60}(?![\s\S])/));
+    // A false write flag is part of the contract, never merely a display convention.
+    if (!knownDecision || body.write_authorized !== false || !matches(body.policy_version, /^demo-risk-v[1-9][0-9]*(?![\s\S])/) ||
+        !shape(body, evidence ? 7 : 4) ||
+        (evidence && (body.currency !== 'TRY' || !matches(body.gross_minor, unitPrice) ||
+          !matches(body.available_credit_minor, unitPrice)))) {
+      throw new GatewayError('invalid_response');
+    }
+    return body;
+  }
+
   #get(path, protectedRead) {
     const headers = { Accept: 'application/json' };
     if (protectedRead && this.#token) headers.Authorization = 'Bearer ' + this.#token;

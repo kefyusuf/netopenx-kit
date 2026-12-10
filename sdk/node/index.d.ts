@@ -50,6 +50,24 @@ export type DealerInsights = {
   open_documents: { document: string; due_date: string; open_minor: string }[];
   top_products: { sku: string; base_unit: string; net_base_milli: string }[];
 };
+export type DealerProfile = {
+  dealer_id: string;
+  account_code: string;
+  display_name: string;
+  active: boolean;
+  payment_terms_code: string;
+};
+export type CreditPreview = { write_authorized: false; policy_version: string } & (
+  | {
+      status: 'eligible' | 'denied' | 'review_required';
+      reason: 'within_limit' | 'credit_limit_exceeded';
+      currency: 'TRY';
+      gross_minor: string;
+      available_credit_minor: string;
+    }
+  | { status: 'denied'; reason: 'dealer_inactive' | 'insufficient_stock' }
+  | { status: 'indeterminate'; reason: string }
+);
 export type ErrorResult = { code: string };
 export class GatewayError extends Error {
   readonly code: string;
@@ -58,6 +76,8 @@ export class GatewayError extends Error {
 export class GatewayClient {
   constructor(baseUrl: string, token?: string);
   health(): Promise<Health>;
+  dealerProfile(): Promise<DealerProfile>;
+  creditPreview(sku: string, quantity: number, warehouse: string): Promise<CreditPreview>;
   stock(sku: string, warehouse: string): Promise<Stock>;
   product(sku: string): Promise<Product>;
   price(sku: string, quantity: number): Promise<PriceQuote>;
