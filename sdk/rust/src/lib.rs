@@ -115,7 +115,11 @@ impl Transport {
             .http_status_as_error(false)
             .max_response_header_size(16_384)
             .timeout_connect(Some(Duration::from_millis(450)))
-            .timeout_global(Some(Duration::from_millis(if order_lab { 3_000 } else { 1_500 })));
+            .timeout_global(Some(Duration::from_millis(if order_lab {
+                3_000
+            } else {
+                1_500
+            })));
         // The admission transport has neither connection reuse nor any request retry.
         let config = if order_lab {
             config.max_idle_connections(0)

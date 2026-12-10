@@ -125,7 +125,10 @@ impl GatewayClient {
                 || !in_range(date, from, to)
                 || !portal_state(&order.portal_approval)
                 || !(order.erp_approval == "not_submitted" || portal_state(&order.erp_approval))
-                || !matches!(order.fulfillment.as_str(), "not_started" | "partial" | "delivered")
+                || !matches!(
+                    order.fulfillment.as_str(),
+                    "not_started" | "partial" | "delivered"
+                )
                 || (approval != "all" && order.portal_approval != approval)
                 || !seen.insert(reference)
                 || previous.is_some_and(|value| cursor >= value)
@@ -213,7 +216,10 @@ impl GatewayClient {
             && out.available_credit_minor.is_none();
         let has_money = out.currency.as_deref() == Some("TRY")
             && out.gross_minor.as_deref().is_some_and(valid_amount)
-            && out.available_credit_minor.as_deref().is_some_and(valid_amount);
+            && out
+                .available_credit_minor
+                .as_deref()
+                .is_some_and(valid_amount);
         let decision = match (out.status.as_str(), out.reason.as_str()) {
             ("eligible", "within_limit") => has_money,
             ("denied" | "review_required", "credit_limit_exceeded") => has_money,

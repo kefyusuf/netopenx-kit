@@ -37,12 +37,17 @@ fn run() -> Result<Value, GatewayError> {
         ["orders", from, to, status] => Ok(json!(gateway()?.orders(from, to, status)?)),
         ["insights", from, to, currency] => Ok(json!(gateway()?.insights(from, to, currency)?)),
         ["profile"] => Ok(json!(gateway()?.dealer_profile()?)),
-        ["credit-preview", sku, qty, warehouse] => {
-            Ok(json!(gateway()?.credit_preview(sku, quantity(qty)?, warehouse)?))
-        }
-        ["submit", reference, sku, qty, warehouse] => {
-            Ok(json!(order_lab()?.submit(reference, sku, quantity(qty)?, warehouse)?))
-        }
+        ["credit-preview", sku, qty, warehouse] => Ok(json!(gateway()?.credit_preview(
+            sku,
+            quantity(qty)?,
+            warehouse
+        )?)),
+        ["submit", reference, sku, qty, warehouse] => Ok(json!(order_lab()?.submit(
+            reference,
+            sku,
+            quantity(qty)?,
+            warehouse
+        )?)),
         ["reconcile", reference] => Ok(json!(order_lab()?.reconcile(reference)?)),
         _ => Err(GatewayError("invalid_input")),
     }

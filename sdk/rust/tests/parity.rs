@@ -218,6 +218,9 @@ fn lost_order_response_is_unknown_and_only_an_explicit_get_reconciles() {
     let missing = client.reconcile("MISSING").unwrap();
     assert_eq!(missing, OrderOutcome::NoLocalRecord {});
     let unavailable = client.submit("UNAVAILABLE", "DEMO-SKU", 1, "W1");
-    assert_eq!(unavailable.unwrap_err(), GatewayError("upstream_unavailable"));
+    assert_eq!(
+        unavailable.unwrap_err(),
+        GatewayError("upstream_unavailable")
+    );
     server.join().unwrap();
 }

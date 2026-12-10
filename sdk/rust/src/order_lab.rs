@@ -65,7 +65,10 @@ impl OrderLabClient {
 fn checked(out: OrderOutcome, submit: bool) -> Result<OrderOutcome, GatewayError> {
     let valid = match &out {
         OrderOutcome::Accepted { document } => document.strip_prefix("SIM-").is_some_and(|id| {
-            id.len() == 16 && id.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            id.len() == 16
+                && id
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
         }),
         OrderOutcome::Unknown { reason } => reason == "reconcile_required",
         OrderOutcome::Denied { reason }
@@ -79,5 +82,9 @@ fn checked(out: OrderOutcome, submit: bool) -> Result<OrderOutcome, GatewayError
         }
         OrderOutcome::NoLocalRecord {} => !submit,
     };
-    if valid { Ok(out) } else { Err(INVALID_RESPONSE) }
+    if valid {
+        Ok(out)
+    } else {
+        Err(INVALID_RESPONSE)
+    }
 }
