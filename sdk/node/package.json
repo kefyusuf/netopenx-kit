@@ -24,6 +24,6 @@
     "order-lab.d.ts"
   ],
   "scripts": {
-    "test": "node --test catalog.test.mjs order-lab.test.mjs"
+    "test": "node --test tests/catalog.test.mjs tests/order-lab.test.mjs"
   }
 }

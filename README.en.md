@@ -11,6 +11,8 @@
 
 All runtime code, examples, test runners, and local simulators live under `sdk/`. Composer packages live separately in `sdk/php` and `sdk/laravel`; there is no root Composer package.
 
+Each SDK has its own `examples/` and `tests/` directories. Shared HTTP contract checks are in `sdk/conformance/`.
+
 ## Standalone PHP
 
 Requires PHP 8.3+ CLI with cURL and Composer 2. Verified on PHP 8.4.28. From the extracted repository root, start the loopback fixture in one terminal:

@@ -15,7 +15,8 @@ trap 'rm -rf -- "$work"' EXIT
 for dir in sdk/php/examples/standalone sdk/laravel/test-app sdk/laravel/examples/order-transfer; do
     composer install --working-dir="$dir" --no-interaction --no-progress --prefer-dist
 done
-for test in parity panel-orders panel-finance panel-ranking admission spool; do
+php sdk/laravel/tests/provider.php
+for test in sdk parity panel-orders panel-finance panel-ranking admission spool; do
     php "sdk/php/tests/$test.php"
 done
 composer test --working-dir=sdk/laravel/examples/order-transfer
@@ -46,6 +47,7 @@ npm --cache="$work/npm-cache" pack ./sdk/node --pack-destination "$work" --silen
 )
 
 ruby -c sdk/ruby/gateway.rb
+ruby sdk/ruby/tests/gateway_test.rb
 python sdk/conformance/runtime_stock_e2e.py ruby sdk/ruby/gateway.rb
 cargo fmt --manifest-path sdk/rust/Cargo.toml --check
 cargo test --locked --manifest-path sdk/rust/Cargo.toml --target-dir "$work/rust"

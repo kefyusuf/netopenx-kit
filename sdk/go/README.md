@@ -20,12 +20,16 @@ export NETOPENX_GATEWAY_TOKEN=demo-a
 go run ./cmd/netopenx-gateway stock DEMO-SKU W1
 go run ./cmd/netopenx-gateway product DEMO-SKU
 go run ./cmd/netopenx-gateway price DEMO-SKU 10
-go test ./...
+go run ./examples/stock
 ~~~
 
 On Windows PowerShell, set the same values with `$env:NETOPENX_GATEWAY_URL`
 and `$env:NETOPENX_GATEWAY_TOKEN`. Use the example binary directly when
 checking exit codes: go run reports a wrapped status for failures.
+
+The direct SDK example in [examples/stock](examples/stock/main.go) prints
+`9007199254740993.001 ADET`. Run `go test ./...` from `sdk/go` for the
+[Go tests](tests/), which start their own loopback servers.
 
 Stock quantities are strings. A known zero, a hidden resource and an
 unavailable source are distinct. The demo bearer IDs are fictional and local.

@@ -9,6 +9,8 @@
 [Düz PHP SDK](sdk/php/README.md) · [Laravel SDK](sdk/laravel/README.md)
 [Ruby stok okuma örneği](sdk/ruby/README.md) · [Rust stok okuma örneği](sdk/rust/README.md) · [Demo kapsamı ve kabul testleri](docs/tr/demo-kabul.md)
 
+Her SDK’nın kendi `examples/` ve `tests/` klasörü vardır. Ortak HTTP sözleşmesi testleri `sdk/conformance/` altındadır.
+
 ## 1. Laravel’siz çalıştır
 
 PHP 8.3+ CLI, cURL uzantısı ve Composer 2 gerekir. Bu sürüm PHP 8.4.28 üzerinde test edildi. ZIP’i açıp proje kökünde iki terminal kullanın.

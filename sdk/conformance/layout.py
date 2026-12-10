@@ -14,6 +14,10 @@ def main():
         assert not (ROOT / legacy).exists(), f"runtime code is still at the root: {legacy}"
     for module in ("php", "laravel", "node", "go", "ruby", "rust", "conformance"):
         assert (ROOT / "sdk" / module).is_dir(), f"missing SDK: {module}"
+    for module in ("php", "laravel", "node", "go", "ruby", "rust"):
+        for part in ("examples", "tests"):
+            folder = ROOT / "sdk" / module / part
+            assert folder.is_dir() and any(p.is_file() for p in folder.rglob("*")), f"{module}/{part} is missing"
     php = read_json("sdk/php/composer.json")
     laravel = read_json("sdk/laravel/composer.json")
     assert php["name"] == "kefyusuf/netopenx-php"

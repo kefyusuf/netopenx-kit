@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { OrderLabClient } from './order-lab.js';
+import { OrderLabClient } from '../order-lab.js';
 
 const order = { reference: 'NODE-REF', sku: 'DEMO-SKU', quantity: 1, warehouse: 'W1' };
 

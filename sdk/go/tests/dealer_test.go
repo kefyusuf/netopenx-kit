@@ -1,4 +1,4 @@
-package gateway
+package gateway_test
 
 import (
 	"context"
@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	gateway "github.com/kefyusuf/netopenx-kit/sdk/go"
 )
 
 func TestDealerReads(t *testing.T) {
@@ -26,7 +28,7 @@ func TestDealerReads(t *testing.T) {
 		}
 	}))
 	defer s.Close()
-	client, err := New(s.URL, "demo-a")
+	client, err := gateway.New(s.URL, "demo-a")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,10 +61,10 @@ func TestDealerReadsRejectMalformedResponse(t *testing.T) {
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = w.Write([]byte(body))
 		}))
-		c, _ := New(s.URL, "demo-a")
+		c, _ := gateway.New(s.URL, "demo-a")
 		_, err := c.Orders(context.Background(), "2026-12-01", "2026-12-10", "pending")
 		s.Close()
-		if e, ok := err.(*Error); !ok || e.Code != "invalid_response" {
+		if e, ok := err.(*gateway.Error); !ok || e.Code != "invalid_response" {
 			t.Errorf("got %v for %s", err, body)
 		}
 	}

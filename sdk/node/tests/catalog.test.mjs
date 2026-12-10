@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { test } from 'node:test';
-import { GatewayClient } from './index.js';
+import { GatewayClient } from '../index.js';
 
 const sku = 'DEMO-SKU';
 const card = { sku, name: 'Örnek ürün', barcode: '0123456789012', unit: 'ADET', active: true, attributes: { color: 'Blue' } };

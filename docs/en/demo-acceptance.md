@@ -20,6 +20,15 @@ quantity. PHP/Laravel also demonstrate order detail. The legacy PHP
 [file bridge](legacy-php-file-bridge.md) sends versioned JSON to a separate
 worker without installing the package in the old application.
 
+## What is shared?
+
+Each SDK owns its `examples/` and `tests/`. Language-specific interfaces,
+types, errors, provider wiring and test idioms stay with each SDK.
+`sdk/conformance/` checks only shared HTTP outcomes across supported
+capabilities: for example, confirmed zero stock is "0.000"; an unavailable
+source is an error, not zero. Unsupported capabilities are not run as if
+the SDK implemented them.
+
 ## Clean-source acceptance
 
 Use Bash or WSL. Install PHP 8.4 with cURL and PDO SQLite, Composer 2, Node.js
