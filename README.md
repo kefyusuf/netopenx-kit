@@ -57,3 +57,5 @@ Bağımsız örneği kurduktan sonra örneğin `bin/` ve `vendor/` klasörlerini
 [Eski PHP için bağımsız JSON köprüsü](docs/tr/eski-php-dosya-koprusu.md)
 
 [Bayi paneli](docs/tr/bayi-paneli.md)
+
+[Çok dilli entegrasyon: M0 sözleşmesi](docs/tr/ag-gecidi-sozlesmesi.md)

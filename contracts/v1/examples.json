@@ -1,0 +1,72 @@
+[
+  {
+    "id": "health",
+    "template": "/v1/health",
+    "status": 200,
+    "response": {
+      "status": "ok",
+      "component": "gateway"
+    },
+    "given": "gateway_up"
+  },
+  {
+    "id": "stock",
+    "template": "/v1/catalog/items/{sku}/warehouses/{warehouse}/stock",
+    "path": {
+      "sku": "DEMO-SKU",
+      "warehouse": "W1"
+    },
+    "status": 200,
+    "response": {
+      "sku": "DEMO-SKU",
+      "warehouse": "W1",
+      "unit": "ADET",
+      "available_quantity": "0.000",
+      "observed_at": "2026-12-10T00:00:00Z"
+    },
+    "given": "authorized_dealer_known_zero"
+  },
+  {
+    "id": "scopeDenied",
+    "template": "/v1/catalog/items/{sku}/warehouses/{warehouse}/stock",
+    "path": {
+      "sku": "DEMO-SKU",
+      "warehouse": "W1"
+    },
+    "status": 404,
+    "response": {
+      "code": "not_found"
+    },
+    "given": "other_dealer_same_sku_and_warehouse"
+  },
+  {
+    "id": "unknownStock",
+    "template": "/v1/catalog/items/{sku}/warehouses/{warehouse}/stock",
+    "path": {
+      "sku": "DEMO-SKU",
+      "warehouse": "W1"
+    },
+    "status": 503,
+    "response": {
+      "code": "upstream_unavailable"
+    },
+    "given": "authorized_dealer_upstream_unavailable"
+  },
+  {
+    "id": "exactQuantity",
+    "template": "/v1/catalog/items/{sku}/warehouses/{warehouse}/stock",
+    "path": {
+      "sku": "DEMO-SKU",
+      "warehouse": "W1"
+    },
+    "status": 200,
+    "response": {
+      "sku": "DEMO-SKU",
+      "warehouse": "W1",
+      "unit": "ADET",
+      "available_quantity": "9007199254740993.001",
+      "observed_at": "2026-12-10T00:00:00Z"
+    },
+    "given": "authorized_dealer_exact_decimal"
+  }
+]
