@@ -45,3 +45,5 @@ Bağımsız örneği kurduktan sonra örneğin `bin/` ve `vendor/` klasörlerini
 İki Composer kurulumu tamamlandıktan sonra proje kökünden `php tests/parity.php` çalıştırın. Test kendi sahte HTTP sunucusunu ayrı portta başlatır. Normal kullanım için başlattığınız sunucuyu önceden kapatmanız gerekmez.
 
 [Önceki sipariş aktarımı demosu](examples/order-transfer/README.md) ayrı bir örnektir; sahte ERP’de çift sipariş ve kaydedilip yanıtı kaybolan sipariş senaryolarını gösterir. Eski uygulamadan JSON dosyasıyla iş alma köprüsü ve gerçek Netsis uyarlayıcısı sonraki adımdır. [Mimari tasarım](docs/tr/mimari-tasarim.md)
+
+[Katalog ve depo bazlı stok rehberi](docs/tr/katalog-ve-depo-stogu.md)
