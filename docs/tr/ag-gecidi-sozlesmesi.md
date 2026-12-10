@@ -1,9 +1,9 @@
-# Dil bağımsız NetOpenX köprüsü: M0
+# Dil bağımsız NetOpenX köprüsü: M1
 
 [İngilizce](../en/gateway-contract.md) · [Mimari karar](../adr/0001-language-neutral-gateway.md)
 
 Bu taslak Logo Netsis REST API'si değil, bizim istemcilerimizin kullanacağı
-köprü API'sidir. M0'da çalışan HTTP sunucusu ve yeni SDK yok. Mevcut PHP ve
+köprü API'sidir. M1 yerel sentetik sunucu ve istemci örnekleri ekler. Mevcut PHP ve
 Laravel demosu aynı komutlarla çalışmaya devam eder.
 
 - GET /v1/health: Köprünün kendi sağlığı. ERP'nin erişilebilirliğini göstermez.
@@ -20,3 +20,34 @@ Python ortamında tests/contract/requirements.txt bağımlılıklarını kurup
 proje kökünde python tests/contract/verify.py çalıştırın. Bu kontrol örnekleri
 ve olumsuz şema vakalarını doğrular. HTTP yetkilendirme, gerçek zamanlı stok
 ve Netsis uyumluluğu test edilmiş sayılmaz.
+
+## Yerel çalıştırma
+
+PHP CLI ve cURL ile, proje kökünde ilk terminalde:
+
+~~~bash
+php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
+~~~
+
+İkinci terminalde Bash/WSL kullanıcıları için (PowerShell'de aynı değişkenleri
+`$env:NETOPENX_GATEWAY_URL` ve `$env:NETOPENX_GATEWAY_TOKEN` ile ayarlayın):
+
+~~~bash
+export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747
+export NETOPENX_GATEWAY_TOKEN=demo-a
+composer install -d examples/standalone
+composer install -d tests/laravel
+php examples/standalone/bin/gateway stock DEMO-SKU W1
+php tests/laravel/artisan netsis:gateway stock DEMO-SKU W1
+node examples/node-js/gateway.mjs stock DEMO-SKU W1
+node examples/node-ts/gateway.mts stock DEMO-SKU W1
+~~~
+
+Dört örnek de aynı `0.000` değerini JSON metni olarak döndürür. Node 24+
+kullanın; JavaScript ve TypeScript aynı yerel paketi içe aktarır. `EXACT`
+deposu hassasiyet sınamasıdır; `OFFLINE` veri kaynağı kesintisini gösterir.
+`demo-b` aynı kaydı göremez. Bu kimlikler herkesçe bilinen sentetik demo
+değerleridir. Sunucuyu yalnız loopback'e bağlayın. Netsis'e bağlantı yoktur.
+
+Kurulumdan sonra `python tests/contract/gateway_e2e.py` HTTP'yi ve dört
+istemciyi aynı örneklerle sınar. Test kendi geçici portunu seçer.

@@ -3,12 +3,12 @@
   "info": {
     "title": "NetOpenX Integration Gateway",
     "version": "0.1.0-draft",
-    "description": "Proposed consumer API, not the proprietary Logo NetOpenX REST API. Synthetic contract; no server implementation in M0."
+    "description": "Consumer API implemented by the loopback-only synthetic gateway. It is not the proprietary Logo NetOpenX REST API."
   },
   "servers": [
     {
       "url": "http://127.0.0.1:8747",
-      "description": "Reserved for the future local demo; not running in M0"
+      "description": "Local synthetic demo only"
     }
   ],
   "paths": {
@@ -170,7 +170,8 @@
           },
           "observed_at": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z(?![\\s\\S])"
           }
         }
       },

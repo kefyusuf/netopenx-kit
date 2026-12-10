@@ -58,4 +58,4 @@ Bağımsız örneği kurduktan sonra örneğin `bin/` ve `vendor/` klasörlerini
 
 [Bayi paneli](docs/tr/bayi-paneli.md)
 
-[Çok dilli entegrasyon: M0 sözleşmesi](docs/tr/ag-gecidi-sozlesmesi.md)
+[Çok dilli entegrasyon: M0–M1 köprü sözleşmesi](docs/tr/ag-gecidi-sozlesmesi.md)
