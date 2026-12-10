@@ -14,6 +14,10 @@ final class ReadCommands
             } elseif (in_array($command, ['item:show', 'account:show'], true) && count($args) === 1) {
                 $record = $command === 'item:show' ? $client()->item($args[0]) : $client()->account($args[0]);
                 $result = ['status' => 'ok', 'record' => $record];
+            } elseif ($command === 'catalog:show' && count($args) === 1) {
+                $result = ['status' => 'ok', 'item' => $client()->catalogItem($args[0])];
+            } elseif ($command === 'stock:show' && count($args) === 4) {
+                $result = ['status' => 'ok', 'stock' => $client()->warehouseStock(...$args)];
             } else {
                 throw new ReadFailure('invalid_input');
             }

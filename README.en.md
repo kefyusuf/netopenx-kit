@@ -39,3 +39,5 @@ The package provider is auto-discovered. Both examples install the package from 
 After installing the standalone example, copy its bin and vendor directories together to a working directory outside the document root. Run it with a separate modern PHP CLI. Do not load its autoloader into the legacy application's process. Rebuild the standalone install from source when upgrading.
 
 After both Composer installs, run `php tests/parity.php` from the repo root. The tests start their own fixture on a temporary port. The [previous order demo](examples/order-transfer/README.md) remains an independent example; it simulates duplicate prevention, a lost response and reconciliation. A legacy JSON queue and a real NetOpenX adapter are future work.
+
+[Catalog and warehouse availability guide](docs/en/catalog-and-warehouse-stock.md)

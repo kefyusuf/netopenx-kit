@@ -52,6 +52,39 @@ final readonly class MockReadClient
         return $this->record('ARPs', $code);
     }
 
+    public function catalogItem(string $code): CatalogItem
+    {
+        self::validateKey($code);
+        $data = $this->get('/api/v2/Items/'.rawurlencode($code), true)['record'] ?? null;
+        if (!is_array($data)) {
+            throw new ReadFailure('invalid_response');
+        }
+
+        return CatalogItem::fromMock($data, $code);
+    }
+
+    public function warehouseStock(string $code, string $company, string $branch, string $warehouse): WarehouseStock
+    {
+        $scope = compact('code', 'company', 'branch', 'warehouse');
+        foreach ($scope as $key) {
+            self::validateKey($key);
+        }
+        $query = http_build_query($scope, '', '&', PHP_QUERY_RFC3986);
+        $data = $this->get('/demo/warehouse-availability?'.$query, true)['stock'] ?? null;
+        if (!is_array($data)) {
+            throw new ReadFailure('invalid_response');
+        }
+
+        return WarehouseStock::fromMock($data, $code, $company, $branch, $warehouse, time());
+    }
+
+    private static function validateKey(string $key): void
+    {
+        if (!preg_match('/\\A[A-Z0-9][A-Z0-9_-]{0,63}\\z/', $key)) {
+            throw new ReadFailure('invalid_input');
+        }
+    }
+
     private function record(string $resource, string $code): Record
     {
         if (! preg_match('/\A[A-Z0-9][A-Z0-9_-]{0,63}\z/', $code)) {

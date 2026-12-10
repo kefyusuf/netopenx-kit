@@ -62,10 +62,52 @@ try {
         }
         echo 'PASS parity: '.$command.' '.$expectedStatus.PHP_EOL;
     }
+    $base = ['DEMO-SKU', 'DEMO-FIRM', 'MAIN'];
+    foreach ([
+        ['catalog:show', ['DEMO-SKU'], 0, 'ok', ['barcode' => '0123456789012', 'unit' => 'PCS', 'active' => true, 'attributes' => ['color' => 'blue', 'size' => 'M']]],
+        ['stock:show', [...$base, 'W1'], 0, 'ok', ['physical' => '12.500', 'reserved' => '2.250', 'sellable' => '10.250']],
+        ['stock:show', [...$base, 'EMPTY'], 0, 'ok', ['physical' => '0.000', 'reserved' => '0.000', 'sellable' => '0.000']],
+        ['stock:show', [...$base, 'NEGATIVE'], 0, 'ok', ['physical' => '-1.500', 'reserved' => '0.250', 'sellable' => '0.000']],
+        ['stock:show', [...$base, 'STALE'], 3, 'stale', null],
+        ['stock:show', [...$base, 'FUTURE'], 3, 'invalid_response', null],
+        ['stock:show', [...$base, 'MALFORMED'], 3, 'invalid_response', null],
+        ['stock:show', [...$base, 'MISMATCH'], 3, 'invalid_response', null],
+        ['stock:show', [...$base, 'OFFLINE'], 3, 'unavailable', null],
+        ['stock:show', [...$base, 'MISSING'], 2, 'not_found', null],
+        ['stock:show', ['DEMO-SKU', 'OTHER-FIRM', 'MAIN', 'W1'], 2, 'forbidden', null],
+        ['stock:show', [...$base, '../W1'], 2, 'invalid_input', null],
+    ] as [$command, $args, $exit, $status, $fields]) {
+        $expected = null;
+        foreach (['php', 'laravel'] as $target) {
+            [$actual, $out] = invoke($target, $command, $args);
+            check($actual === $exit && ($out['mode'] ?? '') === 'mock' && ($out['status'] ?? '') === $status,
+                'Unexpected '.json_encode([$target, $command, $args, $actual, $out]));
+            if ($fields !== null) {
+                $value = $out[$command === 'stock:show' ? 'stock' : 'item'] ?? [];
+                foreach ($fields as $key => $val) {
+                    check(($value[$key] ?? null) === $val, 'Mismatch: '.$key);
+                }
+                if ($command === 'stock:show') {
+                    check(($value['code'] ?? '') === $args[0] && ($value['company'] ?? '') === $args[1]
+                        && ($value['branch'] ?? '') === $args[2] && ($value['warehouse'] ?? '') === $args[3],
+                        'Returned warehouse scope mismatch');
+                    check(abs(time() - strtotime($value['observed_at'] ?? '')) <= 10, 'Invalid observation time');
+                    unset($out['stock']['observed_at']);
+                }
+            } else {
+                check(!isset($out['stock']) && !isset($out['item']), 'Non-success must not masquerade as known data');
+            }
+            if ($expected !== null) {
+                check($expected === $out, 'Catalog/stock entry points disagree');
+            }
+            $expected = $out;
+        }
+        echo 'PASS parity: '.$command.' '.end($args).' '.$status.PHP_EOL;
+    }
     $timeout = invoke('php', 'item:show', ['SLOW']);
     check($timeout[0] === 3 && $timeout[1]['status'] === 'timeout', 'Timeout not distinguished');
     echo "PASS real HTTP timeout and independent installation\n";
-    echo "11 scenarios passed\n";
+    echo "23 scenarios passed\n";
 } finally {
     $server->stop(0.5);
 }
