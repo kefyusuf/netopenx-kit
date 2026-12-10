@@ -1,0 +1,26 @@
+name: netopenx-kit
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: sdk/node/examples/dealer-panel/docker/Dockerfile
+    init: true
+    read_only: true
+    environment:
+      NETOPENX_DEMO_EDGE_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:8780:8781"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          require('node:http').get(
+          {host:'127.0.0.1',port:8781,path:'/',
+          headers:{Host:'127.0.0.1:8780'}},
+          response=>{response.resume();if(response.statusCode!==200)process.exitCode=1}
+          ).on('error',()=>{process.exitCode=1})
+      interval: 5s
+      timeout: 2s
+      retries: 4

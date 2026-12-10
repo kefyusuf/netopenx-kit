@@ -6,6 +6,18 @@ Aynı ürünün depo stokunu, iki miktardaki **birim fiyatını** ve
 salt okunur bayi siparişlerini tek ekranda gösterir. Ön yüzde framework veya tarayıcı JavaScript'i yoktur.
 Node.js sunucusu ortak SDK ile yerel sahte servisten veri alıp HTML üretir.
 
+## Docker ile hızlı başlangıç
+
+Repo kökünde `docker compose up --build` çalıştırıp
+`http://127.0.0.1:8780` adresini açın. Docker Engine 28+ ve Compose eklentisi
+gerekir; makineye ayrıca PHP veya Node.js kurmanız gerekmez. Yalnızca salt
+okunur panel yerel adrese açılır. Limit ön kontrolü ve sipariş yazma
+simülatörü kapalıdır. Durdurmak için `docker compose down` çalıştırın.
+
+8780 portu boşsa gerçek container testi:
+`bash sdk/node/tests/docker-smoke.sh`.
+[Docker yerel port eşlemesi](https://docs.docker.com/engine/network/port-publishing/).
+
 ## Çalıştır
 
 Node.js 24+ ve PHP 8.3+ CLI gerekir; npm veya Composer kurulumu gerekmez.

@@ -27,7 +27,7 @@ types, errors, provider wiring and test idioms stay with each SDK.
 `sdk/conformance/` checks only shared HTTP outcomes across supported
 capabilities: for example, confirmed zero stock is "0.000"; an unavailable
 source is an error, not zero. Unsupported capabilities are not run as if
-the SDK implemented them.
+the SDK implemented them. Docker is optional; native setup remains supported.
 
 ## Clean-source acceptance
 

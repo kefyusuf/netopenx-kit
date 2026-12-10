@@ -9,7 +9,13 @@
 [Düz PHP SDK](sdk/php/README.md) · [Laravel SDK](sdk/laravel/README.md)
 [Ruby stok okuma örneği](sdk/ruby/README.md) · [Rust stok okuma örneği](sdk/rust/README.md) · [Demo kapsamı ve kabul testleri](docs/tr/demo-kabul.md)
 
-Her SDK’nın kendi `examples/` ve `tests/` klasörü vardır. Ortak HTTP sözleşmesi testleri `sdk/conformance/` altındadır.
+## Bayi panelini Docker ile aç
+
+Repo kökünde `docker compose up --build` çalıştırıp tarayıcıdan
+`http://127.0.0.1:8780` adresini aç. Yalnızca panel yerel adrese açılır;
+sipariş yazma simülatörü ve isteğe bağlı limit ön kontrolü kapalıdır.
+Aşağıdaki SDK’lar Docker olmadan da çalışır. Her SDK’nın `examples/`
+ve `tests/` klasörü ayrıdır; ortak API doğrulaması `sdk/conformance/` altındadır.
 
 ## 1. Laravel’siz çalıştır
 

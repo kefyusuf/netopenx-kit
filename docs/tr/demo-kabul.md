@@ -27,6 +27,7 @@ tipler, hata yönetimi, framework kurulumu ve test biçimi SDK’ya aittir.
 `sdk/conformance/` yalnızca desteklenen özellikler için ortak HTTP
 sonuçlarını karşılaştırır. Örneğin doğrulanmış sıfır stok "0.000" iken
 ulaşılamayan stok bir hatadır. Desteklenmeyen özellik o SDK’ya uygulanmaz.
+Docker isteğe bağlıdır; yerel çalıştırma korunur.
 
 ## Temiz kopyada kabul
 
