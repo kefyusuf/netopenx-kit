@@ -54,6 +54,13 @@ def run():
           "portal and ERP approval must remain independent")
     check(not validator.is_valid({"orders": [{**pending, "account_code": "CARI-A"}]}),
           "order summaries must not include internal scope metadata")
+    finances = Draft202012Validator(schemas["DealerInsights"], format_checker=FormatChecker())
+    sample = {"from": "2026-12-01", "to": "2026-12-10", "currency": "TRY",
+              "opening_minor": "-1", "closing_minor": "9007199254740993", "movements": [],
+              "total_open_minor": "0", "open_documents": [], "top_products": []}
+    finances.validate(sample)
+    check(not finances.is_valid({**sample, "closing_minor": 9007199254740993}),
+          "money values must be exact strings")
     for case in cases:
         ident = case["id"]
         op = spec["paths"][case["template"]]["get"]

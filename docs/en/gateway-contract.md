@@ -95,3 +95,12 @@ result is `200 {"orders":[]}`; an unverified read is not an empty result.
 
 Node.js: `await client.orders('2026-12-01', '2026-12-10', 'pending')`.
 [Dashboard example with both order lists](../../examples/node-dealer-panel/README.en.md).
+
+## Dealer finance and product ranking
+
+`GET /v1/dealer/insights/{from}/{to}/{currency}` reads a scoped statement,
+future-due open documents as of the period end, and the top five products.
+TRY and USD are queried separately. Products rank by net invoiced base
+quantity after returns, using SKU order for ties. Minor-unit amounts and
+thousandth-unit quantities are exact decimal strings. Node.js usage:
+`client.insights('2026-12-01', '2026-12-10', 'TRY')`.

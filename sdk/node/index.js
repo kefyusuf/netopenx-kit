@@ -25,6 +25,12 @@ function calendarDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+const signedMinor = /^(?:0|-?[1-9][0-9]{0,17})(?![\s\S])/;
+const positiveText = /^[1-9][0-9]{0,17}(?![\s\S])/;
+const matches = (value, pattern) => typeof value === 'string' && pattern.test(value);
+const shape = (value, size) => value !== null && typeof value === 'object' &&
+  !Array.isArray(value) && Object.keys(value).length === size;
+
 export class GatewayError extends Error {
   constructor(code) {
     super(code);
@@ -122,6 +128,27 @@ export class GatewayClient {
       }
       seen.add(order.reference);
       previous = key;
+    }
+    return body;
+  }
+
+  async insights(from, to, currency) {
+    if (!calendarDate(from) || !calendarDate(to) || from > to || !['TRY', 'USD'].includes(currency)) {
+      throw new GatewayError('invalid_input');
+    }
+    const body = await this.#get('/v1/dealer/insights/' + from + '/' + to + '/' + currency, true);
+    if (!shape(body, 9) || body.from !== from || body.to !== to || body.currency !== currency ||
+        !matches(body.opening_minor, signedMinor) || !matches(body.closing_minor, signedMinor) ||
+        !matches(body.total_open_minor, unitPrice) || !Array.isArray(body.movements) ||
+        !Array.isArray(body.open_documents) || !Array.isArray(body.top_products) || body.top_products.length > 5 ||
+        !body.movements.every((x) => shape(x, 5) && code(x.document) && calendarDate(x.date) &&
+          x.date >= from && x.date <= to && matches(x.debit_minor, unitPrice) &&
+          matches(x.credit_minor, unitPrice) && matches(x.balance_minor, signedMinor)) ||
+        !body.open_documents.every((x) => shape(x, 3) && code(x.document) && calendarDate(x.due_date) &&
+          x.due_date > to && matches(x.open_minor, positiveText)) ||
+        !body.top_products.every((x) => shape(x, 3) && code(x.sku) && code(x.base_unit) &&
+          matches(x.net_base_milli, positiveText))) {
+      throw new GatewayError('invalid_response');
     }
     return body;
   }

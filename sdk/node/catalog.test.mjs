@@ -80,3 +80,28 @@ test('dealer orders honor date and portal filters without sending caller scope',
   payload = { orders: [] };
   assert.deepEqual(await pending(), payload);
 });
+
+test('dealer insights preserve minor units and reject numeric or wrong-currency responses', async (t) => {
+  const base = { from: '2026-12-01', to: '2026-12-10', currency: 'TRY', opening_minor: '-1',
+    closing_minor: '9007199254740993', movements: [], total_open_minor: '0', open_documents: [],
+    top_products: [{ sku: 'DEMO-SKU', base_unit: 'ADET', net_base_milli: '9500' }] };
+  let body = base;
+  const client = await local(t, (req) => {
+    assert.equal(req.method, 'GET');
+    assert.equal(req.headers.authorization, 'Bearer demo-a');
+    assert.equal(req.url, '/v1/dealer/insights/2026-12-01/2026-12-10/TRY');
+    return [200, body];
+  });
+  const insights = () => client.insights('2026-12-01', '2026-12-10', 'TRY');
+  assert.deepEqual(await insights(), base);
+  for (const patch of [
+    { closing_minor: 9007199254740992 },
+    { currency: 'USD' },
+    { open_documents: [{ document: 'INV-TODAY', due_date: '2026-12-10', open_minor: '1' }] },
+    { top_products: [{ sku: 'DEMO-SKU', base_unit: 'ADET', net_base_milli: '0' }] },
+  ]) {
+    body = { ...base, ...patch };
+    await assert.rejects(insights(), { code: 'invalid_response' });
+  }
+  await assert.rejects(client.insights('2026-12-01', '2026-12-10', 'EUR'), { code: 'invalid_input' });
+});

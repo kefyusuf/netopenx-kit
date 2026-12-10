@@ -51,3 +51,11 @@ HTTP testi (Python 3, ek Python paketi gerekmez):
 ~~~sh
 python tests/contract/node_panel_e2e.py
 ~~~
+
+## Cari ve ürün özetleri
+
+Aynı dönemin TRY ekstresi 9.500,00 TL kapanış bakiyesi verir. 6.000,00 TL
+açık toplam ayrı hesaplanır; vadesi bugün olan evrak dahil değildir.
+Ürün sıralamasında DEMO-SKU için 9,500 adet, iadeler düşüldükten sonraki
+net miktardır. Cari veri okunamazsa panel doğrulanmış sipariş ve katalog
+bilgilerini korur. Ek test: `python tests/contract/dealer_insights_e2e.py`.
