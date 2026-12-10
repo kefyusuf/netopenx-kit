@@ -68,3 +68,5 @@ console.log(product.barcode, stock.available_quantity, quote.unit_price_minor);
 
 Paket npm'e yayımlanmadı. Tarayıcı SDK'sı değildir ve yalnızca yerel demo
 adresini kabul eder. [Köprü sözleşmesi ve testler](../../docs/tr/ag-gecidi-sozlesmesi.md)
+
+Sentetik yazma ve mutabakat isteğe bağlı [Node.js sipariş simülatöründe](../../examples/node-order-lab/README.md) ayrı giriş noktasından çalışır. Varsayılan SDK salt okunurdur.

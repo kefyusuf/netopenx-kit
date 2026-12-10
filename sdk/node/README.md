@@ -62,3 +62,5 @@ prices as text if exactness matters. A quote does not authorize a purchase.
 The bearer value is a fictional demo identity; the package does not accept
 a non-loopback URL. [Setup and tests](../../docs/en/gateway-contract.md) ·
 [Türkçe](../../docs/tr/ag-gecidi-sozlesmesi.md)
+
+Synthetic write and reconciliation are opt-in and live under the separate [Node.js order lab](../../examples/node-order-lab/README.en.md) entry point. The default SDK still reads only.

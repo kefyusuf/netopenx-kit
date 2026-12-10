@@ -10,14 +10,20 @@
     ".": {
       "types": "./index.d.ts",
       "import": "./index.js"
+    },
+    "./order-lab": {
+      "types": "./order-lab.d.ts",
+      "import": "./order-lab.js"
     }
   },
   "files": [
     "index.js",
     "index.d.ts",
-    "README.md"
+    "README.md",
+    "order-lab.js",
+    "order-lab.d.ts"
   ],
   "scripts": {
-    "test": "node --test catalog.test.mjs"
+    "test": "node --test catalog.test.mjs order-lab.test.mjs"
   }
 }
