@@ -1,5 +1,7 @@
 # NetOpenX Kit: Node.js hızlı başlangıç
 
+[Tarayıcıda çalışan bayi paneli demosu](../../examples/node-dealer-panel/README.md)
+
 [English](README.md)
 
 JavaScript ve TypeScript aynı ESM paketini kullanır. Bu demo için Node.js 24+

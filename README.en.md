@@ -4,7 +4,7 @@
 
 **v0.2.0-alpha.1:** Local simulated ERP only. Real authentication, field mapping and production reads/writes are not implemented. This is not an official Logo Yazılım package.
 
-[Node.js / JavaScript / TypeScript quickstart](sdk/node/README.md)
+[Node.js / JavaScript / TypeScript quickstart](sdk/node/README.md) · [Node.js dealer dashboard demo](examples/node-dealer-panel/README.en.md)
 
 ## Standalone PHP
 

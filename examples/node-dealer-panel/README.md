@@ -1,0 +1,49 @@
+# Node.js bayi paneli demosu
+
+[English](README.en.md) · [Node.js SDK hızlı başlangıç](../../sdk/node/README.tr.md)
+
+Aynı ürünün depo stokunu ve iki sipariş miktarındaki **birim fiyatını**
+tek ekranda gösterir. Ön yüzde framework veya tarayıcı JavaScript'i yoktur.
+Node.js sunucusu ortak SDK ile yerel sahte servisten veri alıp HTML üretir.
+
+## Çalıştır
+
+Node.js 24+ ve PHP 8.3+ CLI gerekir; npm veya Composer kurulumu gerekmez.
+Repo kökünde iki terminal açın. Bu komutlar PowerShell ve Bash'te aynıdır.
+
+Terminal 1:
+
+~~~sh
+php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
+~~~
+
+Terminal 2:
+
+~~~sh
+node examples/node-dealer-panel/server.mjs
+~~~
+
+Tarayıcıda **http://127.0.0.1:8780** adresini açın. İki sunucu da yerel
+adreste dinler. Port çakışırsa panel için `NETOPENX_PANEL_PORT` ayarlanabilir.
+Sahte servis farklı bir porttaysa `NETOPENX_GATEWAY_URL` ile
+`http://127.0.0.1:<port>` verin. Ekranı kapatmak için iki terminalde de
+Ctrl+C kullanın.
+
+## Beklenen sonuç
+
+- Ürün: DEMO-SKU, barkod 0123456789012 ve W1 deposunda **0.000** stok.
+- 9 adet: **1.200,00 TL** birim fiyat; 10 adet: **1.100,00 TL** birim fiyat.
+  İki fiyat da KDV hariç. Bunlar ayrı fiyat teklifleri; stok ayırmaz ve
+  sipariş onayı vermez.
+- Sahte servis durdurulursa sayfa 503 döndürür ve doğrulanamayan fiyat/stoku
+  göstermez. URL ile bayi değiştirilemez; sunucu tek bir sahte bayi kullanır.
+
+Bu örnek canlı Netsis, gerçek bayi girişi, sipariş yazma veya limit kontrolü
+kullanmaz. Bayi siparişleri ve finans örnekleri için
+[Türkçe bayi paneli rehberine](../../docs/tr/bayi-paneli.md) bakın.
+
+HTTP testi (Python 3, ek Python paketi gerekmez):
+
+~~~sh
+python tests/contract/node_panel_e2e.py
+~~~

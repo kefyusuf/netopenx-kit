@@ -4,7 +4,7 @@
 
 **v0.2.0-alpha.1:** Bu sürüm yalnızca yerel sahte ERP ile çalışır. Gerçek Netsis kimlik doğrulaması, alan eşleşmesi ve canlı okuma/yazma bu sürümde yoktur. Paket Logo Yazılım tarafından yayımlanmamıştır.
 
-[Node.js / JavaScript / TypeScript hızlı başlangıç](sdk/node/README.tr.md) · [Türkçe köprü rehberi](docs/tr/ag-gecidi-sozlesmesi.md)
+[Node.js / JavaScript / TypeScript hızlı başlangıç](sdk/node/README.tr.md) · [Türkçe köprü rehberi](docs/tr/ag-gecidi-sozlesmesi.md) · [Node.js bayi paneli demosu](examples/node-dealer-panel/README.md)
 
 ## 1. Laravel’siz çalıştır
 
