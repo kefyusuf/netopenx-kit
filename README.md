@@ -18,40 +18,17 @@ docker compose up --build
 
 [localhost:8780](http://127.0.0.1:8780) adresinde aynı ürün için iki adet kademesinin birim fiyatını, bekleyen siparişi ve cari hareketleri görürsün. Panel salt okunurdur; yazma simülatörü ayrı çalışır. Durdurmak için `docker compose down` kullan.
 
-## Kendi SDK’nla dene
+## SDK rehberleri
 
-Repoyu klonladıktan sonra ortak sentetik servisleri Docker ile başlat. Bu komut PowerShell’de de çalışır; makineye PHP kurmak gerekmez:
+Panelden ayrı çalışan ortak sentetik servisi repo kökünden başlat:
 
 ~~~sh
 docker compose -f compose.fixtures.yaml up --build -d --wait
 ~~~
 
-[Docker’sız başlangıç, durdurma ve sipariş simülasyonu](docs/tr/yerel-fixture.md).
-Her SDK için kendi çalışma ortamı gerekir; Docker burada ortak servisi çalıştırır.
+[PHP](sdk/php/README.md) · [Laravel](sdk/laravel/README.md) · [Node.js (JavaScript / TypeScript)](sdk/node/README.tr.md) · [Go](sdk/go/README.md) · [Ruby](sdk/ruby/README.md) · [Rust](sdk/rust/README.md)
 
-İkinci terminalde, repo kökünden:
-
-~~~sh
-export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747 NETOPENX_GATEWAY_TOKEN=demo-a
-~~~
-
-Sonra kendi SDK komutunu çalıştır. Ek gereksinimler ve PHP/Laravel için
-Composer kurulumu ilgili rehberde. TypeScript için Node.js satırındaki
-`node-js/demo.mjs` yolunu `node-ts/demo.mts` ile değiştir.
-
-| SDK | Örnek komut | Kullanım rehberi |
-| --- | --- | --- |
-| PHP | `php sdk/php/examples/standalone/bin/gateway profile` | [PHP CLI](sdk/php/README.md) |
-| Laravel | `php sdk/laravel/test-app/artisan netsis:demo profile` | [Artisan](sdk/laravel/README.md) |
-| Node.js, JavaScript / TypeScript | `node sdk/node/examples/node-js/demo.mjs profile` | [Node.js](sdk/node/README.tr.md) |
-| Go | `go -C sdk/go run ./examples/synthetic profile` | [Go](sdk/go/README.md) |
-| Ruby | `ruby sdk/ruby/examples/demo.rb profile` | [Ruby](sdk/ruby/README.md) |
-| Rust | `cargo run --locked --manifest-path sdk/rust/Cargo.toml --example parity -- profile` | [Rust](sdk/rust/README.md) |
-
-[Sentetik fixture rehberi](docs/tr/yerel-fixture.md) isteğe bağlı sipariş yazma
-simülatörünü de gösterir. Demo komutları için Python gerekmez.
-
-Ortak akış: ürün kartı, depo stoku ve kademeli fiyat → bayi siparişleri, bekleyen onay, cari hareketler, vadesi gelmemiş evrak ve en çok alınan ürünler → bayi profili ve limit ön kontrolü → sipariş aktarımı, tekrar önleme ve kayıp yanıt sonrası mutabakat. Örneğin limit yetersizken sipariş belgesi oluşmadığı, yanıt kaybolduğunda ise ikinci yazma yapmadan belgenin bulunduğu görülebilir.
+[Docker’sız kurulum, durdurma ve sipariş simülasyonu](docs/tr/yerel-fixture.md)
 
 ## Mimari ve doğrulama
 

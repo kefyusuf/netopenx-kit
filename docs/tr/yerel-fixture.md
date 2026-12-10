@@ -46,7 +46,7 @@ bash sdk/php/services/local-fixtures.sh
 export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747 NETOPENX_GATEWAY_TOKEN=demo-a
 ~~~
 
-[Kendi SDK komutunu](../../README.md#kendi-sdknla-dene) çalıştır. Örneğin
+[SDK rehberindeki komutu](../../README.md#sdk-rehberleri) çalıştır. Örneğin
 `ruby sdk/ruby/examples/demo.rb credit-preview DEMO-SKU 5 W1` limit reddi
 gösterir, sipariş yazmaz.
 

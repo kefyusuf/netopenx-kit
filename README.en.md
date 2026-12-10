@@ -18,40 +18,17 @@ docker compose up --build
 
 Open [localhost:8780](http://127.0.0.1:8780) to see two price tiers for the same product, a pending order, and the dealer ledger. The dashboard is read-only; the write simulator runs separately. Stop with `docker compose down`.
 
-## Try your SDK
+## SDK guides
 
-From the checkout, start the shared synthetic services with Docker. This command also works in PowerShell and does not require PHP on the host:
+Start the shared synthetic service separately from the dashboard, from the repository root:
 
 ~~~sh
 docker compose -f compose.fixtures.yaml up --build -d --wait
 ~~~
 
-[Native startup, shutdown, and simulated orders](docs/en/local-fixtures.md).
-Each SDK still needs its own runtime; Docker runs the shared services.
+[PHP](sdk/php/README.md) · [Laravel](sdk/laravel/README.md) · [Node.js (JavaScript / TypeScript)](sdk/node/README.md) · [Go](sdk/go/README.md) · [Ruby](sdk/ruby/README.md) · [Rust](sdk/rust/README.md)
 
-In a second terminal at the repository root:
-
-~~~sh
-export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747 NETOPENX_GATEWAY_TOKEN=demo-a
-~~~
-
-Then run the native command for your SDK. See its guide for runtime
-requirements and Composer setup for PHP or Laravel. For TypeScript, replace
-`node-js/demo.mjs` with `node-ts/demo.mts` in the Node.js command.
-
-| SDK | Example command | Guide |
-| --- | --- | --- |
-| PHP | `php sdk/php/examples/standalone/bin/gateway profile` | [PHP CLI](sdk/php/README.md) |
-| Laravel | `php sdk/laravel/test-app/artisan netsis:demo profile` | [Artisan](sdk/laravel/README.md) |
-| Node.js, JavaScript / TypeScript | `node sdk/node/examples/node-js/demo.mjs profile` | [Node.js](sdk/node/README.md) |
-| Go | `go -C sdk/go run ./examples/synthetic profile` | [Go](sdk/go/README.md) |
-| Ruby | `ruby sdk/ruby/examples/demo.rb profile` | [Ruby](sdk/ruby/README.md) |
-| Rust | `cargo run --locked --manifest-path sdk/rust/Cargo.toml --example parity -- profile` | [Rust](sdk/rust/README.md) |
-
-[The shared fixture guide](docs/en/local-fixtures.md) also shows how to
-opt in to simulated order writes. SDK demos do not require Python.
-
-Shared flow: product card, warehouse stock and tier pricing → dealer orders, pending approval, statement, future-due open documents and top products → dealer profile and credit preview → order submission, replay and lost-response reconciliation. For example, a denied order creates no document and a lost response is resolved without a second write.
+[Native setup, shutdown, and simulated orders](docs/en/local-fixtures.md)
 
 ## Architecture and verification
 

@@ -72,7 +72,7 @@ These are synthetic, tax-exclusive unit prices. Minor-unit amounts stay
 as text. A missing effective price or a hidden product returns 404; an
 unverifiable source returns 503. A quote does not authorize an order.
 
-Try these operations with the [native SDK examples](../../README.en.md#try-your-sdk).
+Try these operations with the [examples in the SDK guides](../../README.en.md#sdk-guides).
 
 ## Dealer order reads
 
