@@ -48,6 +48,10 @@ func run(ctx context.Context, args []string) (any, error) {
 			return nil, &gateway.Error{Code: "invalid_input"}
 		}
 		return client.Price(ctx, args[1], quantity)
+	case len(args) == 4 && args[0] == "orders":
+		return client.Orders(ctx, args[1], args[2], args[3])
+	case len(args) == 4 && args[0] == "insights":
+		return client.Insights(ctx, args[1], args[2], args[3])
 	default:
 		return nil, &gateway.Error{Code: "invalid_input"}
 	}

@@ -1,6 +1,6 @@
 # Bayi entegrasyonu yol haritası / Dealer integration roadmap
 
-Aşağıdaki aşamaların sentetik senaryoları taslak PR’larda bulunur. Müşterinin Netsis ürününde/sürümünde henüz gerçek REST doğrulaması yapılmadı.
+Aşağıdaki iş akışları sentetik örneklerdir. Müşterinin Netsis ürününde veya sürümünde henüz gerçek REST doğrulaması yapılmadı.
 
 | Aşama | Teslim ve kabul koşulu |
 |---|---|
@@ -15,4 +15,26 @@ Türkçe ve İngilizce kullanım rehberleri aynı örneklerden beslenir. Gerçek
 
 ## English summary
 
-The draft stack includes the simulated baseline, catalog, dealer pricing and credit, order submission and reconciliation, legacy bridge, and the [five dealer panel reads](en/dealer-panel.md). No production NetOpenX behavior has been verified.
+The synthetic baseline includes, catalog, dealer pricing and credit, order submission and reconciliation, legacy bridge, and the [five dealer panel reads](en/dealer-panel.md). No production NetOpenX behavior has been verified.
+
+## Çok dilli demo için kalan işler / Remaining multi-language demo work
+
+1. **Node.js, JavaScript, TypeScript önce:** Beş panel okuması ortak sözleşmeye
+   bağlı. Sonraki dilim bayi profili ve danışma amaçlı limit ön kontrolü.
+   Bir ön kontrol sipariş yazma izni vermez. Eski PHP/SQLite örneğindeki
+   mutabakat ve idempotency kurallarını yeniden yazmadan kullanın.
+2. **İstemci kapsamı:** Düz PHP/Laravel mevcut işlem örneklerini korur; ortak
+   ağ geçidindeki uçlar için istemci desteği açıkça belgelenir. Yeni diller
+   (ör. Rust ve Ruby) küçük bir okuma dilimi ve ortak testlerle eklenebilir;
+   desteklenmeyen uçları varmış gibi göstermeyin.
+3. **Demo bitiş kontrolü:** Temiz kopyada iki dilli kurulum talimatları,
+   sözleşme testleri, kesinti davranışı, örnek istemci kapsamı ve sahte
+   siparişin tekrar yazılmaması doğrulanır. Repo ve paket yayını ayrı karardır.
+4. **Gerçek ERP geçidi:** [Ayrı test firması](https://github.com/kefyusuf/netopenx-kit/issues/10)
+   olmadan canlı yazma, limit onayı veya Netsis sürüm uyumluluğu iddia edilmez.
+
+Keep JavaScript and TypeScript first-class through one Node.js SDK. Next,
+add dealer profile and advisory credit preview, then verify the shared
+contract and documented client coverage. Rust and Ruby can join through
+a small, independently tested read slice. Live validation and publishing
+remain separate from completing the synthetic demo.
