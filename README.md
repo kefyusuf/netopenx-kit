@@ -55,3 +55,5 @@ Bağımsız örneği kurduktan sonra örneğin `bin/` ve `vendor/` klasörlerini
 [Sahte ERP sipariş kabulü ve mutabakat](docs/tr/siparis-kabul-ve-mutabakat.md)
 
 [Eski PHP için bağımsız JSON köprüsü](docs/tr/eski-php-dosya-koprusu.md)
+
+[Bayi paneli](docs/tr/bayi-paneli.md)

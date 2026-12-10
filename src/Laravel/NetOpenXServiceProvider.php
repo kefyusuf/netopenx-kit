@@ -70,6 +70,12 @@ final class NetOpenXServiceProvider extends ServiceProvider
         Artisan::command('netsis:order:reconcile {reference}', function () use ($emit): int {
             return $emit($this, 'order:reconcile', [$this->argument('reference')]);
         })->purpose('Look up a local simulated order without resending it');
+        Artisan::command('netsis:panel:orders {from} {to} {approval=all}', function () use ($emit): int {
+            return $emit($this, 'panel:orders', [$this->argument('from'), $this->argument('to'), $this->argument('approval')]);
+        })->purpose('List scoped historical demo orders with an optional approval filter');
+        Artisan::command('netsis:panel:order {reference}', function () use ($emit): int {
+            return $emit($this, 'panel:order', [$this->argument('reference')]);
+        })->purpose('Read scoped historical demo order detail');
         Artisan::command('netsis:account:show {code}', function () use ($emit): int {
             return $emit($this, 'account:show', [$this->argument('code')]);
         })->purpose('Read a customer/vendor account from the local mock only');

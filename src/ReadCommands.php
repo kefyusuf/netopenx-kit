@@ -11,6 +11,10 @@ final class ReadCommands
         try {
             if ($command === 'doctor' && $args === []) {
                 $result = $client()->check();
+            } elseif ($command === 'panel:orders' && in_array(count($args), [2, 3], true)) {
+                $result = (new DemoDealerPanel($trustedDemoSubject))->orders(...$args);
+            } elseif ($command === 'panel:order' && count($args) === 1) {
+                $result = (new DemoDealerPanel($trustedDemoSubject))->order($args[0]);
             } elseif (in_array($command, ['item:show', 'account:show'], true) && count($args) === 1) {
                 $record = $command === 'item:show' ? $client()->item($args[0]) : $client()->account($args[0]);
                 $result = ['status' => 'ok', 'record' => $record];
