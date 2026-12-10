@@ -40,10 +40,20 @@ def run():
             check(method == "get", "M0 must remain read-only")
             declared = {p["name"] for p in operation.get("parameters", [])}
             check(declared == set(re.findall(r"\{([^}]+)\}", template)), "path parameters must match")
-            if template.startswith("/v1/catalog"):
-                check(operation["security"] == [{"bearerAuth": []}], "catalog requires authentication")
+            if template.startswith(("/v1/catalog", "/v1/dealer")):
+                check(operation["security"] == [{"bearerAuth": []}], "private reads require authentication")
             for response in operation["responses"].values():
                 resolve(response["content"]["application/json"]["schema"]["$ref"])
+    orders = schemas["DealerOrders"]
+    validator = Draft202012Validator(orders, format_checker=FormatChecker())
+    pending = {"reference": "B2B-A-002", "date": "2026-12-10", "portal_approval": "pending",
+               "erp_approval": "not_submitted", "fulfillment": "not_started"}
+    validator.validate({"orders": [pending]})
+    validator.validate({"orders": []})
+    check(not validator.is_valid({"orders": [{**pending, "portal_approval": "not_submitted"}]}),
+          "portal and ERP approval must remain independent")
+    check(not validator.is_valid({"orders": [{**pending, "account_code": "CARI-A"}]}),
+          "order summaries must not include internal scope metadata")
     for case in cases:
         ident = case["id"]
         op = spec["paths"][case["template"]]["get"]

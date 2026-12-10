@@ -2,8 +2,8 @@
 
 [English](README.en.md) · [Node.js SDK hızlı başlangıç](../../sdk/node/README.tr.md)
 
-Aynı ürünün depo stokunu ve iki sipariş miktarındaki **birim fiyatını**
-tek ekranda gösterir. Ön yüzde framework veya tarayıcı JavaScript'i yoktur.
+Aynı ürünün depo stokunu, iki miktardaki **birim fiyatını** ve
+salt okunur bayi siparişlerini tek ekranda gösterir. Ön yüzde framework veya tarayıcı JavaScript'i yoktur.
 Node.js sunucusu ortak SDK ile yerel sahte servisten veri alıp HTML üretir.
 
 ## Çalıştır
@@ -35,12 +35,16 @@ Ctrl+C kullanın.
 - 9 adet: **1.200,00 TL** birim fiyat; 10 adet: **1.100,00 TL** birim fiyat.
   İki fiyat da KDV hariç. Bunlar ayrı fiyat teklifleri; stok ayırmaz ve
   sipariş onayı vermez.
-- Sahte servis durdurulursa sayfa 503 döndürür ve doğrulanamayan fiyat/stoku
-  göstermez. URL ile bayi değiştirilemez; sunucu tek bir sahte bayi kullanır.
+- 1–10 Aralık 2026 demo döneminde **B2B-A-002** ve **B2B-A-001** görünür.
+  Onay bekleyenler bölümünde yalnızca B2B-A-002 vardır. Portal onayı,
+  ERP onayı ve teslimat ayrı sütunlardır.
+- Sipariş kaynağı doğrulanamazsa panel 503 döndürür ve siparişleri boş liste
+  olarak göstermez. Doğrulanmış katalog verisini göstermeye devam eder.
+  URL ile bayi değiştirilemez; sunucu tek bir sahte bayi kullanır.
 
 Bu örnek canlı Netsis, gerçek bayi girişi, sipariş yazma veya limit kontrolü
-kullanmaz. Bayi siparişleri ve finans örnekleri için
-[Türkçe bayi paneli rehberine](../../docs/tr/bayi-paneli.md) bakın.
+kullanmaz. Geçmiş siparişler yazma demosunun kayıtlarına bağlı değildir.
+[PHP/Laravel bayi paneli ve finans örnekleri](../../docs/tr/bayi-paneli.md)
 
 HTTP testi (Python 3, ek Python paketi gerekmez):
 

@@ -87,3 +87,14 @@ Bu okumalar düz PHP, Laravel, Node.js ve Go istemcilerinde desteklenir.
 [Node.js hızlı başlangıcı](../../sdk/node/README.md) JavaScript ve TypeScript
 için aynı npm paketini kullanır. Beş örneği birlikte test etmek için:
 `python tests/contract/catalog_e2e.py --with-go`.
+
+## Bayi siparişlerini okuma
+
+`GET /v1/dealer/orders/{from}/{to}/{approval}` yalnızca doğrulanmış demo
+bayisinin sipariş özetlerini döndürür. ISO takvim tarihleri (YYYY-MM-DD)
+dahildir; `approval` portal filtresidir: `all`, `pending`, `approved` veya
+`rejected`. ERP onayı ve teslimat ayrı alanlardır. Geçerli boş liste
+`200 {"orders":[]}` döner; doğrulanamayan okuma boş listeye çevrilmez.
+
+Node.js: `await client.orders('2026-12-01', '2026-12-10', 'pending')`.
+[İki sipariş listesinin panel örneği](../../examples/node-dealer-panel/README.md).

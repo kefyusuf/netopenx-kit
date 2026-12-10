@@ -17,6 +17,9 @@ h2 { margin: 0 0 .75rem; font-size: 1.25rem; }
 dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0; }
 dt, caption, footer { color: #405a52; font-size: .9rem; }
 dd { margin: .15rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.table-scroll { overflow-x: auto; }
+.table-scroll:focus-visible { outline: 2px solid #086049; outline-offset: 2px; }
+.table-scroll table { min-width: 30rem; }
 table { width: 100%; border-collapse: collapse; }
 caption { padding-bottom: .5rem; text-align: left; }
 th, td { text-align: left; padding: .65rem .5rem; border-bottom: 1px solid #dbe6df; }

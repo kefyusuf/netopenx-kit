@@ -2,8 +2,8 @@
 
 [Türkçe](README.md) · [Node.js SDK quickstart](../../sdk/node/README.md)
 
-See warehouse stock and the **unit price** at two quantities for the same
-product. The page uses no frontend framework or browser JavaScript. A
+See warehouse stock, the **unit price** at two quantities for the same
+product, and read-only dealer orders. The page uses no frontend framework or browser JavaScript. A
 Node.js server renders HTML from the local fixture via the shared SDK.
 
 ## Run
@@ -34,13 +34,16 @@ If the fixture uses a different port, point `NETOPENX_GATEWAY_URL` to
 - DEMO-SKU, barcode 0123456789012, and **0.000** stock at warehouse W1.
 - 9 units: **1,200.00 TRY** per unit; 10 units: **1,100.00 TRY** per unit.
   Both exclude VAT. A quote does not reserve stock or approve an order.
-- If the fixture is stopped, the page returns 503 without showing
-  unverified prices or stock. The server uses a fixed demo dealer; the
-  URL cannot switch it.
+- In the December 1–10, 2026 demo period the dealer lists **B2B-A-002**
+  and **B2B-A-001**. Only B2B-A-002 is pending portal approval. Portal
+  approval, ERP approval, and fulfillment have separate columns.
+- If orders cannot be verified, the panel returns 503 instead of showing
+  an empty list, while preserving verified catalog data. The server uses a
+  fixed demo dealer; the URL cannot switch it.
 
 This demo does not connect to Netsis, authenticate real dealers, write
-orders, or check credit. For order and finance examples, see the
-[dealer panel guide in Turkish](../../docs/tr/bayi-paneli.md).
+orders, or check credit. Historical orders are independent of the write
+demo. [PHP/Laravel dealer panel and finance guide](../../docs/en/dealer-panel.md)
 
 HTTP test (Python 3, no additional Python dependencies):
 

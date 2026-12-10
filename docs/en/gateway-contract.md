@@ -84,3 +84,14 @@ Standalone PHP, Laravel, Node.js and Go support both operations.
 The [Node.js quickstart](../../sdk/node/README.md) uses one package for JS
 and TS. Check all five consumers with
 `python tests/contract/catalog_e2e.py --with-go`.
+
+## Dealer order reads
+
+`GET /v1/dealer/orders/{from}/{to}/{approval}` returns order summaries
+only for the authenticated demo dealer. ISO calendar dates (YYYY-MM-DD)
+are inclusive; the portal filter is `all`, `pending`, `approved`, or
+`rejected`. ERP approval and fulfillment are independent fields. An empty
+result is `200 {"orders":[]}`; an unverified read is not an empty result.
+
+Node.js: `await client.orders('2026-12-01', '2026-12-10', 'pending')`.
+[Dashboard example with both order lists](../../examples/node-dealer-panel/README.en.md).

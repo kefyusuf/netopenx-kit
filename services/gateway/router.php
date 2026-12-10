@@ -27,6 +27,7 @@ if ($uri === '/v1/health') {
     reply(200, ['status' => 'ok', 'component' => 'gateway']);
 }
 $kind = match (true) {
+    preg_match('~\A/v1/dealer/orders/([^/]+)/([^/]+)/([^/]+)\z~', $uri, $parts) === 1 => 'orders',
     preg_match('~\A/v1/catalog/items/([^/]+)/warehouses/([^/]+)/stock\z~', $uri, $parts) === 1 => 'stock',
     preg_match('~\A/v1/catalog/items/([^/]+)/price/([^/]+)\z~', $uri, $parts) === 1 => 'price',
     preg_match('~\A/v1/catalog/items/([^/]+)\z~', $uri, $parts) === 1 => 'product',
@@ -42,6 +43,21 @@ $dealer = match ($_SERVER['HTTP_AUTHORIZATION'] ?? '') {
 };
 if ($dealer === null) {
     reply(401, ['code' => 'unauthenticated']);
+}
+if ($kind === 'orders') {
+    // Explicit local fixture imports keep the no-Composer quickstart runnable.
+    foreach (['ReadFailure', 'DemoDealerContext', 'DemoPanelData', 'DemoDealerPanel'] as $class) {
+        require_once __DIR__.'/../../src/'.$class.'.php';
+    }
+    try {
+        $result = (new \Kefyusuf\NetOpenX\DemoDealerPanel('MEMBER-'.$dealer))->orders($parts[1], $parts[2], $parts[3]);
+    } catch (\Kefyusuf\NetOpenX\ReadFailure $failure) {
+        if ($failure->kind === 'invalid_input') {
+            reply(400, ['code' => 'invalid_input']);
+        }
+        reply(503, ['code' => 'upstream_unavailable']);
+    }
+    reply(200, ['orders' => $result['orders']]);
 }
 $sku = $parts[1];
 $value = $parts[2] ?? null;

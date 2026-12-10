@@ -48,3 +48,35 @@ test('product object and quote invariants are checked at runtime', async (t) => 
   body = { ...quote, valid_until: '2021-01-01T00:00:00Z' };
   await assert.rejects(client.price(sku, 10), { code: 'not_found' });
 });
+
+test('dealer orders honor date and portal filters without sending caller scope', async (t) => {
+  const order = { reference: 'B2B-A-002', date: '2026-12-10', portal_approval: 'pending',
+    erp_approval: 'not_submitted', fulfillment: 'not_started' };
+  let payload = { orders: [order] };
+  let calls = 0;
+  const client = await local(t, (req) => {
+    calls += 1;
+    assert.equal(req.method, 'GET');
+    assert.equal(req.headers.authorization, 'Bearer demo-a');
+    assert.equal(req.url, '/v1/dealer/orders/2026-12-01/2026-12-10/pending');
+    return [200, payload];
+  });
+  const pending = () => client.orders('2026-12-01', '2026-12-10', 'pending');
+  assert.deepEqual(await pending(), payload);
+  await assert.rejects(client.orders('2026-02-30', '2026-12-10'), { code: 'invalid_input' });
+  await assert.rejects(client.orders('2026-12-11', '2026-12-10'), { code: 'invalid_input' });
+  await assert.rejects(client.orders('2026-12-01', '2026-12-10', 'wrong'), { code: 'invalid_input' });
+  assert.equal(calls, 1);
+  for (const invalid of [
+    { orders: [order, order] },
+    { orders: [{ ...order, date: '2026-12-11' }] },
+    { orders: [{ ...order, portal_approval: 'approved' }] },
+    { orders: [{ ...order, erp_approval: 'unknown' }] },
+    { orders: [{ ...order, account_code: 'foreign-placeholder' }] },
+  ]) {
+    payload = invalid;
+    await assert.rejects(pending(), { code: 'invalid_response' });
+  }
+  payload = { orders: [] };
+  assert.deepEqual(await pending(), payload);
+});
