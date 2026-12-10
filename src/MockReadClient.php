@@ -78,6 +78,31 @@ final readonly class MockReadClient
         return WarehouseStock::fromMock($data, $code, $company, $branch, $warehouse, time());
     }
 
+    public function dealerProfile(DemoDealerContext $dealer): DealerPayload
+    {
+        $data = $this->get('/demo/dealer/profile', true, $dealer->fixtureToken())['dealer'] ?? null;
+        if (!is_array($data)) {
+            throw new ReadFailure('invalid_response');
+        }
+
+        return DealerPayload::profile($data, $dealer);
+    }
+
+    public function dealerPrice(DemoDealerContext $dealer, string $sku, int $quantity): DealerPayload
+    {
+        self::validateKey($sku);
+        if ($quantity < 1 || $quantity > 1000000) {
+            throw new ReadFailure('invalid_input');
+        }
+        $query = http_build_query(compact('sku', 'quantity'), '', '&', PHP_QUERY_RFC3986);
+        $data = $this->get('/demo/dealer/quote?'.$query, true, $dealer->fixtureToken())['quote'] ?? null;
+        if (!is_array($data)) {
+            throw new ReadFailure('invalid_response');
+        }
+
+        return DealerPayload::quote($data, $dealer, $sku, $quantity, time());
+    }
+
     private static function validateKey(string $key): void
     {
         if (!preg_match('/\\A[A-Z0-9][A-Z0-9_-]{0,63}\\z/', $key)) {
@@ -99,7 +124,7 @@ final readonly class MockReadClient
         return new Record($record['code'], $record['name']);
     }
 
-    private function get(string $path, bool $authorized): array
+    private function get(string $path, bool $authorized, ?string $overrideToken = null): array
     {
         $curl = curl_init($this->baseUrl.$path);
         if ($curl === false) {
@@ -107,7 +132,7 @@ final readonly class MockReadClient
         }
         $headers = ['Accept: application/json'];
         if ($authorized) {
-            $headers[] = 'Authorization: Bearer '.$this->fixtureToken;
+            $headers[] = 'Authorization: Bearer '.($overrideToken ?? $this->fixtureToken);
         }
         $body = '';
         $tooBig = false;

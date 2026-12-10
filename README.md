@@ -47,3 +47,5 @@ Bağımsız örneği kurduktan sonra örneğin `bin/` ve `vendor/` klasörlerini
 [Önceki sipariş aktarımı demosu](examples/order-transfer/README.md) ayrı bir örnektir; sahte ERP’de çift sipariş ve kaydedilip yanıtı kaybolan sipariş senaryolarını gösterir. Eski uygulamadan JSON dosyasıyla iş alma köprüsü ve gerçek Netsis uyarlayıcısı sonraki adımdır. [Mimari tasarım](docs/tr/mimari-tasarim.md)
 
 [Katalog ve depo bazlı stok rehberi](docs/tr/katalog-ve-depo-stogu.md)
+
+[Bayi hesabı ve fiyat rehberi](docs/tr/bayi-ve-fiyat.md)

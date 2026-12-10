@@ -26,8 +26,9 @@ final class NetOpenXServiceProvider extends ServiceProvider
             return;
         }
         $client = fn () => $this->app->make(MockReadClient::class);
-        $emit = static function ($command, string $name, array $args) use ($client): int {
-            [$exit, $result] = ReadCommands::run($client, $name, $args);
+        $demoSubject = (string) $this->app['config']->get('netopenx.demo_subject', '');
+        $emit = static function ($command, string $name, array $args) use ($client, $demoSubject): int {
+            [$exit, $result] = ReadCommands::run($client, $name, $args, $demoSubject);
             $command->getOutput()->writeln(json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                 \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
 
@@ -48,6 +49,12 @@ final class NetOpenXServiceProvider extends ServiceProvider
                 $this->argument('code'), $this->argument('company'), $this->argument('branch'), $this->argument('warehouse'),
             ]);
         })->purpose('Read fresh warehouse availability from the local mock');
+        Artisan::command('netsis:dealer:show', function () use ($emit): int {
+            return $emit($this, 'dealer:show', []);
+        })->purpose('Read the dealer profile for the configured demo subject');
+        Artisan::command('netsis:price:show {sku} {quantity}', function () use ($emit): int {
+            return $emit($this, 'price:show', [$this->argument('sku'), $this->argument('quantity')]);
+        })->purpose('Read a dealer-specific unit quote from the local mock');
         Artisan::command('netsis:account:show {code}', function () use ($emit): int {
             return $emit($this, 'account:show', [$this->argument('code')]);
         })->purpose('Read a customer/vendor account from the local mock only');

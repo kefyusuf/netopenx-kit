@@ -104,10 +104,40 @@ try {
         }
         echo 'PASS parity: '.$command.' '.end($args).' '.$status.PHP_EOL;
     }
+    foreach ([
+        ['dealer:show', [], 'MEMBER-A', 0, 'ok', ['dealer_id' => 'BAYI-A', 'account_code' => 'CARI-A', 'payment_terms_code' => 'NET30']],
+        ['dealer:show', [], 'MEMBER-B', 0, 'ok', ['dealer_id' => 'BAYI-B', 'account_code' => 'CARI-B', 'payment_terms_code' => 'PREPAID']],
+        ['dealer:show', [], '', 2, 'forbidden', null],
+        ['dealer:show', [], 'CARI-A', 2, 'forbidden', null],
+        ['price:show', ['DEMO-SKU','3'], 'MEMBER-A', 0, 'ok', ['dealer_id' => 'BAYI-A', 'unit_price_minor' => 120000, 'min_quantity' => 1, 'vat_included' => false, 'currency' => 'TRY']],
+        ['price:show', ['DEMO-SKU','3'], 'MEMBER-B', 0, 'ok', ['dealer_id' => 'BAYI-B', 'unit_price_minor' => 135000, 'price_list' => 'LIST-B']],
+        ['price:show', ['DEMO-SKU','10'], 'MEMBER-A', 0, 'ok', ['unit_price_minor' => 110000, 'quantity' => 10, 'min_quantity' => 10]],
+        ['price:show', ['EXPIRED','2'], 'MEMBER-A', 3, 'stale', null],
+        ['price:show', ['FUTURE-PRICE','2'], 'MEMBER-A', 3, 'not_effective', null],
+        ['price:show', ['FOREIGN-QUOTE','2'], 'MEMBER-A', 3, 'invalid_response', null],
+        ['price:show', ['BAD-PRICE','2'], 'MEMBER-A', 3, 'invalid_response', null],
+        ['price:show', ['MISSING','2'], 'MEMBER-A', 2, 'not_found', null],
+        ['price:show', ['DEMO-SKU','0'], 'MEMBER-A', 2, 'invalid_input', null],
+    ] as [$command, $args, $subject, $exit, $status, $fields]) {
+        $env = ['NETOPENX_DEMO_SUBJECT' => $subject];
+        $left = invoke('php', $command, $args, $env);
+        $right = invoke('laravel', $command, $args, $env);
+        check($left === $right && $left[0] === $exit && ($left[1]['status'] ?? '') === $status,
+            'Dealer/price parity '.json_encode([$command, $left, $right]));
+        $data = $left[1][$command === 'dealer:show' ? 'dealer' : 'quote'] ?? null;
+        if ($fields === null) {
+            check($data === null, 'Failure leaked a dealer result');
+        } else {
+            foreach ($fields as $key => $value) {
+                check(($data[$key] ?? null) === $value, 'Unexpected dealer/price field '.$key);
+            }
+        }
+        echo 'PASS dealer parity: '.$command.' '.$subject.' '.$status.PHP_EOL;
+    }
     $timeout = invoke('php', 'item:show', ['SLOW']);
     check($timeout[0] === 3 && $timeout[1]['status'] === 'timeout', 'Timeout not distinguished');
     echo "PASS real HTTP timeout and independent installation\n";
-    echo "23 scenarios passed\n";
+    echo "36 scenarios passed\n";
 } finally {
     $server->stop(0.5);
 }
