@@ -4,7 +4,7 @@
 
 `kefyusuf/netopenx-laravel` ayrı bir Composer paketidir. Servis sağlayıcısı,
 config ve Artisan komutları buradadır. Ortak iş kurallarını bağımlılık
-olarak aldığı [düz PHP SDK](../php/README.md) çalıştırır.
+olarak aldığı [PHP SDK](../php/README.md) çalıştırır.
 
 İlk terminalde PHP sahte servisini çalıştır:
 
@@ -31,13 +31,9 @@ php sdk/laravel/tests/provider.php
 
 ## Ortak sentetik demo
 
-Composer kurulumundan sonra repoda
-`python sdk/conformance/demo_parity.py laravel --show-results` komutunu
-çalıştır. Fixture servisleri ve SQLite dosyaları geçicidir.
-
-Elle denemek için [PHP örneğindeki](../php/README.md#ortak-sentetik-demo)
-servisleri başlat ve aynı ortam değişkenlerini kullan. Artisan aynı
-komutları kabul eder:
+Composer kurulumundan sonra [ortak yerel fixture’ı](../../docs/tr/yerel-fixture.md)
+başlat ve okuma ortam değişkenlerini ayarla. Sipariş komutları için
+`--order-lab` seçeneği ve ayrı sipariş değişkenleri gerekir.
 
 ~~~sh
 php sdk/laravel/test-app/artisan netsis:demo catalog DEMO-SKU
@@ -52,12 +48,11 @@ yerel JSON kuyruğuna veya gerçek Netsis’e erişmez.
 ## English
 
 The Laravel service provider and Artisan integration ship in the separate
-`kefyusuf/netopenx-laravel` package. It uses the plain PHP SDK through a
+`kefyusuf/netopenx-laravel` package. It uses the PHP SDK through a
 Composer dependency; neither package is published. Run the fixture and
 test application above for a clean local installation.
 
 After Composer installs the test app, `php sdk/laravel/tests/provider.php` tests
 provider discovery, container binding and Artisan behavior without a mock server.
-Use `python sdk/conformance/demo_parity.py laravel --show-results` for the
-full synthetic scenario. The provider's `netsis:demo` command accepts the
+Start the [shared local fixture](../../docs/en/local-fixtures.md). The provider's `netsis:demo` command accepts the
 same operations as the standalone PHP example and prints the contract JSON.

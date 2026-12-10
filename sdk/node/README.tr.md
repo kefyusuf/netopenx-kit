@@ -12,7 +12,7 @@ ve PHP 8.3+ CLI yeterli. Composer kurulumu, npm kurulumu ve Netsis bağlantısı
 Repo kökünde bir terminal aç ve sunucuyu çalışır bırak:
 
 ~~~sh
-php -S 127.0.0.1:8747 -t sdk/php/services/gateway/public sdk/php/services/gateway/router.php
+bash sdk/php/services/local-fixtures.sh
 ~~~
 
 ## 2. JavaScript ve TypeScript örneklerini çalıştır
@@ -73,8 +73,12 @@ Sentetik yazma ve mutabakat isteğe bağlı [Node.js sipariş simülatöründe](
 
 ## Tam sentetik demo
 
-JavaScript ve TypeScript örneklerini aynı yerel senaryolarda çalıştır. TypeScript örneği aynı SDK’yı kullanır ve tipli sonuç döndürür. Yazma simülatörü salt okunur panelden ayrıdır.
+[Ortak fixture’ı](../../docs/tr/yerel-fixture.md) başlat ve okuma değişkenlerini ayarla.
+JavaScript ve TypeScript aynı istemciyi kullanır:
 
 ~~~sh
-python sdk/conformance/demo_parity.py node-js node-ts --show-results
+node sdk/node/examples/node-js/demo.mjs profile
+node sdk/node/examples/node-ts/demo.mts insights 2026-12-01 2026-12-10 TRY
 ~~~
+
+Sipariş ve mutabakat için aynı rehberdeki `--order-lab` adımını izle.

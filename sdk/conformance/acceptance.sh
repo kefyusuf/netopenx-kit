@@ -16,6 +16,7 @@ for dir in sdk/php/examples/standalone sdk/laravel/test-app sdk/laravel/examples
     composer install --working-dir="$dir" --no-interaction --no-progress --prefer-dist
 done
 php sdk/php/tests/fixture-consumer.php
+bash sdk/php/tests/local-fixtures-smoke.sh
 php sdk/laravel/tests/provider.php
 for test in sdk parity panel-orders panel-finance panel-ranking admission; do
     php "sdk/php/tests/$test.php"
