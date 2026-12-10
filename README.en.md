@@ -51,3 +51,5 @@ After both Composer installs, run `php tests/parity.php` from the repo root. The
 [Standalone JSON bridge for legacy PHP](docs/en/legacy-php-file-bridge.md)
 
 [Dealer panel](docs/en/dealer-panel.md)
+
+[Multi-language integration: M0 contract](docs/en/gateway-contract.md)

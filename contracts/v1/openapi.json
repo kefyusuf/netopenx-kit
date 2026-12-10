@@ -1,0 +1,231 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "NetOpenX Integration Gateway",
+    "version": "0.1.0-draft",
+    "description": "Proposed consumer API, not the proprietary Logo NetOpenX REST API. Synthetic contract; no server implementation in M0."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8747",
+      "description": "Reserved for the future local demo; not running in M0"
+    }
+  ],
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "operationId": "getGatewayHealth",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Gateway process is ready; no claim about ERP connectivity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/catalog/items/{sku}/warehouses/{warehouse}/stock": {
+      "get": {
+        "operationId": "getWarehouseStock",
+        "description": "Company, branch and dealer scope come from the authenticated server context; no caller-supplied scope fields.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+            }
+          },
+          {
+            "name": "warehouse",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Known availability. Zero is valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stock"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid path parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource absent or outside the caller’s scope; intentionally indistinguishable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current stock could not be verified; do not substitute zero.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Gateway credential, never a Netsis token. Issuance and storage are out of scope for M0."
+      }
+    },
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "component"
+        ],
+        "properties": {
+          "status": {
+            "const": "ok",
+            "type": "string"
+          },
+          "component": {
+            "const": "gateway",
+            "type": "string"
+          }
+        }
+      },
+      "Stock": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sku",
+          "warehouse",
+          "unit",
+          "available_quantity",
+          "observed_at"
+        ],
+        "properties": {
+          "sku": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+          },
+          "warehouse": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+          },
+          "unit": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+          },
+          "available_quantity": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,17})\\.[0-9]{3}(?![\\s\\S])"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BadRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "const": "invalid_input",
+            "type": "string"
+          }
+        }
+      },
+      "Unauthorized": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "const": "unauthenticated",
+            "type": "string"
+          }
+        }
+      },
+      "NotFound": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "const": "not_found",
+            "type": "string"
+          }
+        }
+      },
+      "Unavailable": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "const": "upstream_unavailable",
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
