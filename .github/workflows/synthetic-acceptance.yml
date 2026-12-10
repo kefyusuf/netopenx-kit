@@ -15,8 +15,55 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  sdk:
-    name: SDK acceptance
+  native:
+    name: Native SDK (${{ matrix.sdk }})
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [php, laravel, node, go, ruby, rust]
+    env:
+      RUSTUP_TOOLCHAIN: "1.96.0"
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        if: ${{ matrix.sdk == 'php' || matrix.sdk == 'laravel' }}
+        with:
+          php-version: "8.4"
+          extensions: curl, pdo_sqlite, mbstring
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: ${{ matrix.sdk == 'node' }}
+        with:
+          node-version: "24"
+      - name: Install TypeScript compiler
+        if: ${{ matrix.sdk == 'node' }}
+        run: npm install --global --ignore-scripts --no-audit --no-fund typescript@5.9.3
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        if: ${{ matrix.sdk == 'go' }}
+        with:
+          go-version: "1.27.5"
+          cache: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        if: ${{ matrix.sdk == 'ruby' }}
+        with:
+          ruby-version: "3.3"
+      - name: Install Rust compiler and formatter
+        if: ${{ matrix.sdk == 'rust' }}
+        run: rustup toolchain install 1.96.0 --profile minimal --component rustfmt --no-self-update
+      - name: Run this SDK's tests
+        env:
+          SDK: ${{ matrix.sdk }}
+        run: bash "sdk/$SDK/tests/run.sh"
+
+  conformance:
+    name: Cross-SDK conformance
     if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -49,10 +96,9 @@ jobs:
       - name: Install synthetic-suite tools
         run: |
           rustup toolchain install 1.96.0 --profile minimal --component rustfmt --no-self-update
-          npm install --global --ignore-scripts --no-audit --no-fund typescript@5.9.3
           python -m pip install -r sdk/conformance/requirements.txt
-      - name: Run native and shared tests
-        run: bash sdk/conformance/acceptance.sh
+      - name: Compare native SDK results
+        run: bash sdk/conformance/compare.sh
 
   docker:
     name: Docker dashboard smoke

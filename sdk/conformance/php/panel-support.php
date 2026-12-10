@@ -13,8 +13,8 @@ function panel(string $name, array $args = [], string $subject = 'MEMBER-A'): ar
 {
     $results = [];
     foreach ([
-        [PHP_BINARY, __DIR__.'/../examples/standalone/bin/netopenx', $name],
-        [PHP_BINARY, __DIR__.'/../../laravel/test-app/artisan', 'netsis:'.$name],
+        [PHP_BINARY, dirname(__DIR__, 3).'/sdk/php/examples/standalone/bin/netopenx', $name],
+        [PHP_BINARY, dirname(__DIR__, 3).'/sdk/laravel/test-app/artisan', 'netsis:'.$name],
     ] as $command) {
         $pipes = [];
         $process = proc_open([...$command, ...$args], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes,

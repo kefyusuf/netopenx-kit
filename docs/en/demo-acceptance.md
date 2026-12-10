@@ -37,7 +37,7 @@ Cargo and rustfmt, and Python 3.
 
 ~~~sh
 python -m pip install -r sdk/conformance/requirements.txt
-bash sdk/conformance/acceptance.sh
+bash sdk/acceptance.sh
 ~~~
 
 The gate builds or installs dependencies with the standard tools and sends

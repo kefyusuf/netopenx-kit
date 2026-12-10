@@ -78,7 +78,8 @@ expect_closed() {
 }
 
 start() {
-    bash "$launcher" "$@" > "$work/launcher.log" 2>&1 &
+    : > "$work/launcher.log"
+    bash "$launcher" "$@" >> "$work/launcher.log" 2>&1 &
     launcher_pid=$!
     for ((i=0; i<100; i++)); do
         if grep -qF 'Ready.' "$work/launcher.log"; then return; fi
@@ -127,5 +128,7 @@ stop
 
 start --order-lab
 [[ $(request 200 "$lab/v1/simulation/orders/SMOKE-FIRST" demo-a | field status) == '"no_local_record"' ]] || fail 'Previous run left order state.'
+fresh=$(submit SMOKE-FIRST)
+[[ $(field status <<< "$fresh") == '"accepted"' && $(field document <<< "$fresh") != "$(field document <<< "$normal")" ]] || fail 'Previous run left ERP state.'
 stop
 printf 'PASS local fixtures: read-only by default, opt-in writes, replay, reconciliation, reset and shutdown\n'

@@ -35,7 +35,7 @@ Go 1.25+, Ruby 3.3, Rust 1.96 (Cargo + rustfmt) ve Python 3 gerekir.
 
 ~~~sh
 python -m pip install -r sdk/conformance/requirements.txt
-bash sdk/conformance/acceptance.sh
+bash sdk/acceptance.sh
 ~~~
 
 Testler uygun araçlarla paket derler veya kurar ve yalnızca yerel sentetik
