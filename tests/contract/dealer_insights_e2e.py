@@ -1,10 +1,13 @@
 """Exercise synthetic dealer statements, future documents and product ranking."""
+import argparse
 import json
+import os
+import subprocess
 
 from node_panel_e2e import free_port, get, listening
 
 
-def main():
+def main(go_cli=None):
     upstream = free_port()
     panel = free_port()
     while upstream == panel:
@@ -38,6 +41,19 @@ def main():
         assert read("GBP")[0] == 400
         assert read(token="")[0] == 401 and read(method="POST")[0] == 405
         assert read(prefix="/v1/dealer/insights/2026-12-11/2026-12-10")[0] == 400
+        if go_cli:
+            def go(*args):
+                result = subprocess.run([go_cli, *args], check=True, capture_output=True, text=True, timeout=5,
+                                        env={**os.environ, "NETOPENX_GATEWAY_URL": endpoint,
+                                             "NETOPENX_GATEWAY_TOKEN": "demo-a"})
+                return json.loads(result.stdout)
+
+            for currency in ("TRY", "USD"):
+                assert go("insights", "2026-12-01", "2026-12-10", currency) == read(currency)[1]
+            status, _, body = get(upstream, "/v1/dealer/orders/2026-12-01/2026-12-10/pending",
+                                  headers={"Authorization": "Bearer demo-a"})
+            assert status == 200 and go("orders", "2026-12-01", "2026-12-10", "pending") == json.loads(body)
+            print("PASS: Go CLI matches the order and insights gateway responses")
         print("PASS: exact scoped ledger, settlements, currencies, net quantities and stable ties")
 
         with listening(["node", "examples/node-dealer-panel/server.mjs"], panel,
@@ -53,4 +69,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--go-cli", help="path to the compiled Go example")
+    main(parser.parse_args().go_cli)

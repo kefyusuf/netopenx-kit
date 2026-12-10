@@ -30,3 +30,21 @@ checking exit codes: go run reports a wrapped status for failures.
 Stock quantities are strings. A known zero, a hidden resource and an
 unavailable source are distinct. The demo bearer IDs are fictional and local.
 See the [shared fixture and test instructions](../../docs/en/gateway-contract.md).
+
+## Dealer dashboard reads
+
+Use the same local fixture and synthetic token as for the catalog:
+
+~~~sh
+go run ./cmd/netopenx-gateway orders 2026-12-01 2026-12-10 pending
+go run ./cmd/netopenx-gateway insights 2026-12-01 2026-12-10 TRY
+~~~
+
+The date bounds are inclusive. Orders can be filtered by portal approval;
+ERP approval and fulfillment remain independent. Insights combine a statement,
+future-due open documents as of the end date, and the top five products by
+net invoiced quantity. TRY and USD are queried separately. Preserve minor-unit
+amounts and thousandth-unit quantities as strings.
+
+[English gateway contract](../../docs/en/gateway-contract.md) ·
+[Türkçe ağ geçidi sözleşmesi](../../docs/tr/ag-gecidi-sozlesmesi.md)

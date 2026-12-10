@@ -3,6 +3,7 @@
 package gateway
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -154,7 +155,9 @@ func (c *Client) get(ctx context.Context, path string, protected bool, dest any,
 			return invalid
 		}
 	}
-	if json.Unmarshal(raw, dest) != nil {
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.DisallowUnknownFields()
+	if decoder.Decode(dest) != nil {
 		return invalid
 	}
 	return nil
