@@ -75,7 +75,7 @@ Fiyat okuması şimdilik 1–1.000.000 arası tam adet alır. Örnekte bayi A i�
 metindir. Geçerli fiyat yoksa/ürün kapsam dışındaysa 404, fiyat kaynağı
 doğrulanamıyorsa 503 döner. Fiyat sonucu sipariş izni değildir.
 
-Bu işlemler SDK’ların [SDK rehberlerindeki örneklerle](../../README.md#sdk-rehberleri) çalıştırılabilir.
+Bu işlemler [SDK rehberlerindeki örneklerle](../../README.md#sdk-rehberleri) çalıştırılabilir.
 
 ## Bayi siparişlerini okuma
 
