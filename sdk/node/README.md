@@ -5,15 +5,38 @@ cards, warehouse stock and dealer-scoped prices from the local demo gateway.
 The package uses Node's standard library and ships TypeScript declarations.
 It is private and is not published to npm. It is not a browser SDK.
 
-## Local installation
+[Türkçe](README.tr.md)
 
-Start the loopback fixture from the repository root:
+## Run the examples from a fresh checkout
+
+Use Node.js 24+ and PHP 8.3+ CLI. From the repository root, start the demo
+in one terminal and leave it running:
 
 ~~~sh
 php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
 ~~~
 
-Then, from your own Node project, install the package by local path:
+In another terminal, from the same directory:
+
+~~~sh
+export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747
+export NETOPENX_GATEWAY_TOKEN=demo-a
+node examples/node-js/gateway.mjs product DEMO-SKU
+node examples/node-js/gateway.mjs stock DEMO-SKU W1
+node examples/node-ts/gateway.mts price DEMO-SKU 10
+~~~
+
+For PowerShell, set the same variables with
+`$env:NETOPENX_GATEWAY_URL = 'http://127.0.0.1:8747'` and
+`$env:NETOPENX_GATEWAY_TOKEN = 'demo-a'`, then run the same three Node
+commands. Neither Composer nor npm installation is needed for these examples.
+Expect barcode `0123456789012`, W1 stock `0.000`, and a unit price of
+`110000` kuruş (1,100.00 TRY, excluding VAT) for ten units. A known zero stock
+is a valid result; these are read-only examples with fictional data.
+
+## Install into your own Node project
+
+With the demo still running, install the package by local path from your own Node project:
 
 ~~~sh
 npm install /path/to/netopenx-kit/sdk/node
