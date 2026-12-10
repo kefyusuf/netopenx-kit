@@ -49,3 +49,5 @@ After both Composer installs, run `php tests/parity.php` from the repo root. The
 [Simulated order admission and reconciliation](docs/en/order-admission.md)
 
 [Standalone JSON bridge for legacy PHP](docs/en/legacy-php-file-bridge.md)
+
+[Dealer panel](docs/en/dealer-panel.md)
