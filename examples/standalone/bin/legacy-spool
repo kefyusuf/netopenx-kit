@@ -1,0 +1,63 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+use Kefyusuf\NetOpenX\DemoDealerContext;
+use Kefyusuf\NetOpenX\LegacySpool;
+use Kefyusuf\NetOpenX\MockReadClient;
+use Kefyusuf\NetOpenX\MockOrderAdmission;
+use Kefyusuf\NetOpenX\ReadFailure;
+
+$loader=dirname(__DIR__).'/vendor/autoload.php';
+if (!is_file($loader)) {
+    fwrite(STDERR, "Install the standalone Composer dependencies first.\n");
+    exit(1);
+}
+require $loader;
+umask(0077);
+try {
+    $url = getenv('NETOPENX_MOCK_URL') ?: 'http://127.0.0.1:8746';
+    $subject = (string) getenv('NETOPENX_DEMO_SUBJECT');
+    $ledger = (string) getenv('NETOPENX_ORDER_LEDGER');
+    $op = $argv[2] ?? '';
+    if ($ledger === '' || !in_array($subject,['MEMBER-A','MEMBER-B'],true)
+        || !in_array($op,['drain','reconcile'],true) || $argc !== ($op === 'drain' ? 3 : 4)) {
+        throw new RuntimeException('invalid_config');
+    }
+    $parent = realpath(dirname($ledger));
+    if ($parent === false || !is_dir($parent) || !str_ends_with(basename($ledger), '.sqlite')) {
+        throw new RuntimeException('invalid_config');
+    }
+    $ledger = $parent.'/'.basename($ledger);
+    if (is_link($ledger) || (file_exists($ledger) && !is_file($ledger))) {
+        throw new RuntimeException('invalid_config');
+    }
+    $mock = new MockReadClient($url,'local-read-demo');
+    $selected = DemoDealerContext::fromTrustedSubject($subject);
+    $instance = $mock->mockAdmissionInstance($selected);
+    $spool = new LegacySpool($argv[1], hash('sha256',json_encode([$instance,$subject,$ledger],JSON_THROW_ON_ERROR)),
+        static function (string $command, array $args) use ($mock, $selected, $ledger, $instance): array {
+            $admission = new MockOrderAdmission($mock, $selected, $ledger, $instance);
+            if ($command === 'order:reconcile') {
+                return $admission->reconcile($args[0]);
+            }
+            [$reference, $sku, $quantity, $warehouse] = $args;
+            $quantity = (int) $quantity;
+
+            return $admission->submit(compact('reference','sku','quantity','warehouse'), 'normal');
+        },
+    );
+    $result = $op === 'drain' ? $spool->drain() : $spool->reconcile($argv[3]);
+} catch (ReadFailure $e) {
+    $result = ['status'=>$e->kind];
+} catch (RuntimeException $e) {
+    $code = $e->getMessage();
+    $result = ['status'=>in_array($code,['invalid_config','invalid_spool','invalid_reference','spool_io_error',
+        'spool_binding_mismatch','spool_result_invalid'],true) ? $code : 'spool_io_error'];
+}
+echo json_encode($result,JSON_THROW_ON_ERROR).PHP_EOL;
+exit(match ($result['status'] ?? $result['result']['status']) {
+    'ok','accepted' => 0,
+    'invalid_config','invalid_spool','invalid_reference','denied','review_required','conflict','no_local_record','invalid_job' => 2,
+    default => 3,
+});

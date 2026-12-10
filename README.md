@@ -53,3 +53,5 @@ Bağımsız örneği kurduktan sonra örneğin `bin/` ve `vendor/` klasörlerini
 [Sipariş ön kontrolü](docs/tr/siparis-on-kontrolu.md)
 
 [Sahte ERP sipariş kabulü ve mutabakat](docs/tr/siparis-kabul-ve-mutabakat.md)
+
+[Eski PHP için bağımsız JSON köprüsü](docs/tr/eski-php-dosya-koprusu.md)

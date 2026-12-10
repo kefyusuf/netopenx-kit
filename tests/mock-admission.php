@@ -97,7 +97,8 @@ function mockAdmission(string $path): never
         $db->exec('ROLLBACK');
         throw $e;
     }
-    if ($scenario === 'lost-response' && $stored['outcome'] === 'accepted') {
+    if (($scenario === 'lost-response' || getenv('NETOPENX_MOCK_TEST_LOST_REFERENCE') === $reference)
+        && $stored['outcome'] === 'accepted') {
         usleep(1400000);
     }
     answer(200, ['mock'=>true,'order'=>[...$scope,'instance'=>$instance,...$stored]]);
