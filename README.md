@@ -57,7 +57,7 @@ Ortak akış: ürün kartı, depo stoku ve kademeli fiyat → bayi siparişleri,
 
 - [HTTP sözleşmeleri](contracts/v1/) ortak veri biçimlerini tanımlar. Her SDK’nın [kendi örnekleri ve testleri](sdk/) vardır.
 - [Mimari rehber](docs/tr/ag-gecidi-sozlesmesi.md) okuma servisiyle ayrı, geçici yazma simülatörünün sınırlarını açıklar.
-- [Demo senaryoları ve kabul testi](docs/tr/demo-kabul.md) temiz kurulum adımlarını gösterir. [GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) SDK’ların kendi testlerini ile Docker panel ve SDK servis testlerini ayrı işler olarak çalıştırır.
+- [Demo senaryoları ve kabul testi](docs/tr/demo-kabul.md) temiz kurulum adımlarını gösterir. [GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) SDK’ların yerel testlerini, Docker panel testini ve Docker SDK servis testini ayrı işler olarak çalıştırır.
 
 Tek bir SDK’nın testlerini çalıştırmak için örneğin `bash sdk/ruby/tests/run.sh` kullan. Diğer SDK’lar da kendi `tests/run.sh` girişine sahip.
 

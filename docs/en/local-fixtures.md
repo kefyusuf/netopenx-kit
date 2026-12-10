@@ -23,8 +23,8 @@ To opt in to simulated orders:
 docker compose -f compose.fixtures.yaml --profile orders up --build -d --wait
 ~~~
 
-The order service is published at `http://127.0.0.1:8748` only when the
-profile is enabled. Its temporary SQLite state is discarded when the
+The default startup does not start the order service. The profile starts it at
+`http://127.0.0.1:8748`. Its temporary SQLite state is discarded when the
 container stops. To stop both services:
 
 ~~~sh
@@ -68,7 +68,7 @@ ruby sdk/ruby/examples/demo.rb reconcile PARITY-LOST
 ~~~
 
 Submission simulates a lost response; reconciliation finds the document
-without a second write. Substitute your SDK’s command as needed. Ctrl+C
+without a second write. Substitute your SDK’s command as needed. In native mode, Ctrl+C
 stops only this launcher’s processes and cleans up disposable state. A
 new launch starts with fresh state.
 

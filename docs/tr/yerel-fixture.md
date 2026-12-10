@@ -23,8 +23,8 @@ Sipariş simülasyonunu da açmak için:
 docker compose -f compose.fixtures.yaml --profile orders up --build -d --wait
 ~~~
 
-Sipariş servisi yalnızca bu profil açıkken `http://127.0.0.1:8748` üzerinde
-yayımlanır. Geçici SQLite verisi konteyner durduğunda silinir. İkisini de durdurmak için:
+Varsayılan başlatma sipariş servisini açmaz. Profil ile başlattığında servis
+`http://127.0.0.1:8748` üzerinde çalışır. Geçici SQLite verisi konteyner durduğunda silinir. İkisini de durdurmak için:
 
 ~~~sh
 docker compose -f compose.fixtures.yaml --profile orders down
@@ -68,7 +68,7 @@ ruby sdk/ruby/examples/demo.rb reconcile PARITY-LOST
 
 İlk sipariş komutu sentetik kayıp yanıtı, ikinci komut yeni sipariş
 yazmadan mutabakatı gösterir. Diğer SDK’larda kendi örnek komutunu kullan.
-Ctrl+C yalnızca bu çalıştırıcının süreçlerini durdurur ve geçici durumu
+Docker’sız modda Ctrl+C yalnızca bu çalıştırıcının süreçlerini durdurur ve geçici durumu
 temizler. Her çalıştırmada yeni veriyle başlarsın.
 
 Servisler yalnızca `127.0.0.1` üzerinde çalışır. Docker’sız başlatmada port çakışırsa ilk
