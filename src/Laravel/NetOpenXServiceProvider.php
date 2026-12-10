@@ -36,6 +36,21 @@ final class NetOpenXServiceProvider extends ServiceProvider
             return $exit;
         };
 
+        Artisan::command('netsis:gateway {operation} {sku?} {warehouse?}', function (): int {
+            $args = [$this->argument('operation')];
+            foreach (['sku', 'warehouse'] as $name) {
+                if ($this->argument($name) !== null) {
+                    $args[] = $this->argument($name);
+                }
+            }
+            [$exit, $body] = \Kefyusuf\NetOpenX\GatewayCommands::run(
+                $args, (string) getenv('NETOPENX_GATEWAY_URL'), (string) getenv('NETOPENX_GATEWAY_TOKEN'),
+            );
+            $this->getOutput()->writeln(json_encode($body, JSON_THROW_ON_ERROR),
+                \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
+            return $exit;
+        })->purpose('Read from the loopback-only integration gateway');
+
         Artisan::command('netsis:doctor', function () use ($emit): int {
             return $emit($this, 'doctor', []);
         })->purpose('Check the local mock connection and protected read');

@@ -1,9 +1,9 @@
-# Language-neutral NetOpenX gateway: M0
+# Language-neutral NetOpenX gateway: M1
 
 [Turkish](../tr/ag-gecidi-sozlesmesi.md) · [Architecture decision](../adr/0001-language-neutral-gateway.md)
 
 This consumer contract is separate from Logo's NetOpenX REST API.
-M0 does not ship a gateway server or new SDK. Existing standalone PHP
+M1 adds a loopback fixture server and client examples. Existing standalone PHP
 and Laravel demo commands are unchanged.
 
 - GET /v1/health identifies gateway readiness only, not ERP availability.
@@ -19,3 +19,32 @@ Install tests/contract/requirements.txt into a Python environment, then run
 python tests/contract/verify.py from the repository root. This checks example
 data, response schemas and negative cases; it does not exercise HTTP auth,
 live inventory or the Netsis service.
+
+## Run the local demo
+
+From the repository root, start the loopback fixture in one terminal:
+
+~~~bash
+php -S 127.0.0.1:8747 -t services/gateway/public services/gateway/router.php
+~~~
+
+In another terminal (Bash/WSL):
+
+~~~bash
+export NETOPENX_GATEWAY_URL=http://127.0.0.1:8747
+export NETOPENX_GATEWAY_TOKEN=demo-a
+composer install -d examples/standalone
+composer install -d tests/laravel
+php examples/standalone/bin/gateway stock DEMO-SKU W1
+php tests/laravel/artisan netsis:gateway stock DEMO-SKU W1
+node examples/node-js/gateway.mjs stock DEMO-SKU W1
+node examples/node-ts/gateway.mts stock DEMO-SKU W1
+~~~
+
+All four return "0.000" as JSON text. Node 24+ examples share the same local
+package. Choose warehouse EXACT for a precision case or OFFLINE for source
+unavailability. The demo-b actor cannot read this resource. These are public
+fictional credentials; bind to loopback only. The fixture never calls Netsis.
+
+After setup, run python tests/contract/gateway_e2e.py to check HTTP and all
+four clients with the golden cases. The runner selects its own temporary port.

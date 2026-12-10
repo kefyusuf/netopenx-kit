@@ -52,4 +52,4 @@ After both Composer installs, run `php tests/parity.php` from the repo root. The
 
 [Dealer panel](docs/en/dealer-panel.md)
 
-[Multi-language integration: M0 contract](docs/en/gateway-contract.md)
+[Multi-language integration: M0–M1 gateway contract](docs/en/gateway-contract.md)

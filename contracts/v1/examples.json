@@ -44,7 +44,7 @@
     "template": "/v1/catalog/items/{sku}/warehouses/{warehouse}/stock",
     "path": {
       "sku": "DEMO-SKU",
-      "warehouse": "W1"
+      "warehouse": "OFFLINE"
     },
     "status": 503,
     "response": {
@@ -57,12 +57,12 @@
     "template": "/v1/catalog/items/{sku}/warehouses/{warehouse}/stock",
     "path": {
       "sku": "DEMO-SKU",
-      "warehouse": "W1"
+      "warehouse": "EXACT"
     },
     "status": 200,
     "response": {
       "sku": "DEMO-SKU",
-      "warehouse": "W1",
+      "warehouse": "EXACT",
       "unit": "ADET",
       "available_quantity": "9007199254740993.001",
       "observed_at": "2026-12-10T00:00:00Z"
