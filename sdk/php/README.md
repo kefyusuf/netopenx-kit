@@ -1,4 +1,4 @@
-# Düz PHP SDK
+# PHP SDK
 
 [English](#english)
 

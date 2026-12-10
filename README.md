@@ -23,7 +23,7 @@ docker compose up --build
 | SDK | Sentetik demoda neler var? |
 | --- | --- |
 | [Node.js · JavaScript ve TypeScript](sdk/node/README.tr.md) | Katalog, stok, fiyat, beş bayi okuması ve ayrı profil/limit ile sipariş demoları |
-| [Düz PHP](sdk/php/README.md) · [Laravel](sdk/laravel/README.md) | Katalog, stok, fiyat, bayi okumaları, profil/limit ve sipariş simülasyonu |
+| [PHP](sdk/php/README.md) · [Laravel](sdk/laravel/README.md) | Katalog, stok, fiyat, bayi okumaları, profil/limit ve sipariş simülasyonu |
 | [Go](sdk/go/README.md) | Katalog, stok, fiyat ve beş bayi okuması |
 | [Ruby](sdk/ruby/README.md) · [Rust](sdk/rust/README.md) | Sağlık ve depo stoku |
 
