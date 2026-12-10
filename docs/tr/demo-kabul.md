@@ -20,6 +20,14 @@ vadesi gelmemiş açık evrak ve iadeler düşüldükten sonra en çok satın al
 [dosya köprüsü](eski-php-dosya-koprusu.md), paket kurmadan JSON üretip ayrı
 bir işçiye teslim eder.
 
+## Ortak olan ne?
+
+Her SDK kendi `examples/` ve `tests/` klasörlerine sahiptir. Arayüz,
+tipler, hata yönetimi, framework kurulumu ve test biçimi SDK’ya aittir.
+`sdk/conformance/` yalnızca desteklenen özellikler için ortak HTTP
+sonuçlarını karşılaştırır. Örneğin doğrulanmış sıfır stok "0.000" iken
+ulaşılamayan stok bir hatadır. Desteklenmeyen özellik o SDK’ya uygulanmaz.
+
 ## Temiz kopyada kabul
 
 Bash/WSL kullanın. PHP 8.4 (cURL, PDO SQLite), Composer 2, Node.js 24+ ve npm, PATH üzerinde TypeScript 5.9,

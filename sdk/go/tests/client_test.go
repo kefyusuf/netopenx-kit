@@ -1,4 +1,4 @@
-package gateway
+package gateway_test
 
 import (
 	"context"
@@ -9,13 +9,15 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	gateway "github.com/kefyusuf/netopenx-kit/sdk/go"
 )
 
 const stockJSON = `{"sku":"DEMO-SKU","warehouse":"W1","unit":"ADET","available_quantity":"9007199254740993.001","observed_at":"2026-12-10T00:00:00Z"}`
 
 func assertCode(t *testing.T, err error, want string) {
 	t.Helper()
-	var e *Error
+	var e *gateway.Error
 	if !errors.As(err, &e) || e.Code != want {
 		t.Fatalf("error = %v, want %s", err, want)
 	}
@@ -41,7 +43,7 @@ func TestHealthAndStock(t *testing.T) {
 		}
 	}))
 	defer s.Close()
-	client, err := New(s.URL, "demo-a")
+	client, err := gateway.New(s.URL, "demo-a")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +78,7 @@ func TestStockErrors(t *testing.T) {
 				fmt.Fprint(w, tc.body)
 			}))
 			defer s.Close()
-			c, err := New(s.URL, "demo-a")
+			c, err := gateway.New(s.URL, "demo-a")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -88,7 +90,7 @@ func TestStockErrors(t *testing.T) {
 
 func TestLoopbackAndCancellation(t *testing.T) {
 	for _, u := range []string{"https://127.0.0.1:8747", "http://localhost:8747", "http://127.0.0.1:70000", "http://127.0.0.1:8747/"} {
-		_, err := New(u, "")
+		_, err := gateway.New(u, "")
 		assertCode(t, err, "invalid_config")
 	}
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -99,7 +101,7 @@ func TestLoopbackAndCancellation(t *testing.T) {
 		http.Redirect(w, r, "/unexpected", http.StatusFound)
 	}))
 	defer s.Close()
-	c, err := New(s.URL, "")
+	c, err := gateway.New(s.URL, "")
 	if err != nil {
 		t.Fatal(err)
 	}

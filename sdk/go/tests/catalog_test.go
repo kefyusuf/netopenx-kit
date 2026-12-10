@@ -1,4 +1,4 @@
-package gateway
+package gateway_test
 
 import (
 	"context"
@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	gateway "github.com/kefyusuf/netopenx-kit/sdk/go"
 )
 
 const catalogJSON = `{"sku":"DEMO-SKU","name":"Örnek ürün","barcode":"0123456789012","unit":"ADET","active":true,"attributes":{"color":"Blue"}}`
@@ -29,7 +31,7 @@ func TestProductAndPrice(t *testing.T) {
 		}
 	}))
 	defer s.Close()
-	client, err := New(s.URL, "demo-a")
+	client, err := gateway.New(s.URL, "demo-a")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +59,7 @@ func TestPriceRejectsInvalidResponse(t *testing.T) {
 				fmt.Fprint(w, tc.body)
 			}))
 			defer s.Close()
-			client, err := New(s.URL, "")
+			client, err := gateway.New(s.URL, "")
 			if err != nil {
 				t.Fatal(err)
 			}
