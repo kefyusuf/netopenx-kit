@@ -23,6 +23,14 @@ const wholeLira = new Intl.NumberFormat('tr-TR');
 const sku = 'DEMO-SKU';
 const warehouse = 'W1';
 const amounts = [9, 10];
+const orderPeriod = ['2026-12-01', '2026-12-10'];
+const approvalLabels = {
+  pending: 'Onay bekliyor', approved: 'Onaylandı', rejected: 'Reddedildi',
+  not_submitted: 'ERP’ye gönderilmedi',
+};
+const fulfillmentLabels = {
+  not_started: 'Başlamadı', partial: 'Kısmi teslim', delivered: 'Teslim edildi',
+};
 
 function escape(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -43,15 +51,15 @@ function page(content) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bayi fiyat karşılaştırması | NetOpenX Kit</title>
+  <title>Bayi paneli | NetOpenX Kit</title>
   <link rel="stylesheet" href="/panel.css">
 </head>
 <body>
 <main>
   <header>
     <p class="eyebrow">NETOPENX KIT / YEREL DEMO</p>
-    <h1>Bayi fiyat karşılaştırması</h1>
-    <p>Aynı ürün için iki miktarda birim fiyatı karşılaştırın.</p>
+    <h1>Bayi paneli</h1>
+    <p>Fiyat kademeleri, depo stoku ve sipariş durumu.</p>
   </header>
   ${content}
   <footer>Sahte veriler kullanılır. Bu ekran sipariş veya fiyat onayı vermez.</footer>
@@ -67,7 +75,7 @@ function render(product, stock, quotes) {
     <td>${quote.min_quantity} adet</td>
     <td>${quote.vat_included ? 'KDV dahil' : 'KDV hariç'}</td>
   </tr>`).join('\n');
-  return page(`<section class="card" aria-labelledby="product">
+  return `<section class="card" aria-labelledby="product">
     <h2 id="product">${escape(product.name)}</h2>
     <dl>
       <div><dt>Ürün kodu</dt><dd>${escape(product.sku)}</dd></div>
@@ -82,7 +90,31 @@ function render(product, stock, quotes) {
       <thead><tr><th scope="col">Miktar</th><th scope="col">Birim fiyat</th><th scope="col">Kademe alt sınırı</th><th scope="col">Vergi</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
-  </section>`);
+  </section>`;
+}
+
+function orderSection(id, title, rows, emptyMessage) {
+  const body = rows.map((row) => `<tr>
+    <th scope="row">${escape(row.reference)}</th>
+    <td><time datetime="${escape(row.date)}">${escape(row.date)}</time></td>
+    <td>${approvalLabels[row.portal_approval]}</td>
+    <td>${approvalLabels[row.erp_approval]}</td>
+    <td>${fulfillmentLabels[row.fulfillment]}</td>
+  </tr>`).join('\n');
+  return `<section class="card" aria-labelledby="${id}">
+    <h2 id="${id}">${title}</h2>
+    <p>Demo dönemi: 1–10 Aralık 2026 (iki tarih de dahil).</p>
+    ${rows.length ? `<div class="table-scroll" role="region" aria-label="${title}" tabindex="0"><table>
+      <thead><tr><th scope="col">Sipariş</th><th scope="col">Tarih</th><th scope="col">Portal onayı</th><th scope="col">ERP onayı</th><th scope="col">Teslimat</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table></div>` : `<p>${emptyMessage}</p>`}
+  </section>`;
+}
+
+function renderOrders(orders) {
+  return orderSection('orders', 'Bayi siparişleri', orders, 'Bu dönemde bayi siparişi yok.') +
+    orderSection('pending-orders', 'Onay bekleyen siparişler',
+      orders.filter((row) => row.portal_approval === 'pending'), 'Onay bekleyen sipariş yok.');
 }
 
 const securityHeaders = {
@@ -104,16 +136,18 @@ const server = createServer({ requestTimeout: 5000 }, async (req, res) => {
   }
   if (req.url === '/panel.css') return send(200, 'text/css', css);
 
-  try {
-    const [product, stock, ...quotes] = await Promise.all([
+  const [catalog, orders] = await Promise.allSettled([
+    Promise.all([
       gateway.product(sku),
       gateway.stock(sku, warehouse),
       ...amounts.map((amount) => gateway.price(sku, amount)),
-    ]);
-    send(200, 'text/html', render(product, stock, quotes));
-  } catch {
-    send(503, 'text/html', page('<p class="card">Katalog şu anda doğrulanamıyor.</p>'));
-  }
+    ]).then(([product, stock, ...quotes]) => render(product, stock, quotes)),
+    gateway.orders(...orderPeriod).then((result) => renderOrders(result.orders)),
+  ]);
+  const content = (catalog.status === 'fulfilled' ? catalog.value :
+    '<p class="card">Katalog şu anda doğrulanamıyor.</p>') +
+    (orders.status === 'fulfilled' ? orders.value : '<p class="card">Siparişler şu anda doğrulanamıyor.</p>');
+  send(catalog.status === 'fulfilled' && orders.status === 'fulfilled' ? 200 : 503, 'text/html', page(content));
 });
 
 server.on('error', () => {

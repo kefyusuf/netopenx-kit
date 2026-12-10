@@ -15,6 +15,16 @@ const wholeQuantity = (value) => Number.isInteger(value) && value >= 1 && value 
 const utc = (value) => typeof value === 'string' && observed.test(value) &&
   Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value.slice(0, -1) + '.000Z';
 
+const orderFilters = ['all', 'pending', 'approved', 'rejected'];
+const portalStates = orderFilters.slice(1);
+const erpStates = ['not_submitted', ...portalStates];
+const fulfillmentStates = ['not_started', 'partial', 'delivered'];
+function calendarDate(value) {
+  if (typeof value !== 'string' || !/^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\s\S])/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export class GatewayError extends Error {
   constructor(code) {
     super(code);
@@ -85,6 +95,34 @@ export class GatewayClient {
     }
     const now = Date.now();
     if (now < Date.parse(body.effective_at) || now >= Date.parse(body.valid_until)) throw new GatewayError('not_found');
+    return body;
+  }
+
+  async orders(from, to, approval = 'all') {
+    if (!calendarDate(from) || !calendarDate(to) || from > to || !orderFilters.includes(approval)) {
+      throw new GatewayError('invalid_input');
+    }
+    const body = await this.#get('/v1/dealer/orders/' + from + '/' + to + '/' + approval, true);
+    if (Object.keys(body).length !== 1 || !Array.isArray(body.orders)) {
+      throw new GatewayError('invalid_response');
+    }
+    const seen = new Set();
+    let previous = '';
+    for (const order of body.orders) {
+      if (!order || typeof order !== 'object' || Object.keys(order).length !== 5 ||
+          !code(order.reference) || !calendarDate(order.date) || order.date < from || order.date > to ||
+          !portalStates.includes(order.portal_approval) || !erpStates.includes(order.erp_approval) ||
+          !fulfillmentStates.includes(order.fulfillment) ||
+          (approval !== 'all' && order.portal_approval !== approval)) {
+        throw new GatewayError('invalid_response');
+      }
+      const key = order.date + '/' + order.reference;
+      if (seen.has(order.reference) || (previous && key >= previous)) {
+        throw new GatewayError('invalid_response');
+      }
+      seen.add(order.reference);
+      previous = key;
+    }
     return body;
   }
 

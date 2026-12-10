@@ -26,3 +26,9 @@ const priceNumber: number = quote.unit_price_minor;
 void priceNumber;
 // @ts-expect-error A quote uses a numeric whole-item count.
 await client.price(product.sku, '10');
+
+const orderList = await client.orders('2026-12-01', '2026-12-10', 'pending');
+const portal: 'pending' | 'approved' | 'rejected' | undefined = orderList.orders[0]?.portal_approval;
+void portal;
+// @ts-expect-error The filter is for portal approval only.
+await client.orders('2026-12-01', '2026-12-10', 'not_submitted');
