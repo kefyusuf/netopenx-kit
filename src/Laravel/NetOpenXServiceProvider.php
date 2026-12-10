@@ -79,6 +79,9 @@ final class NetOpenXServiceProvider extends ServiceProvider
         Artisan::command('netsis:panel:open-documents {currency} {asOf}', function () use ($emit): int {
             return $emit($this, 'panel:open-documents', [$this->argument('currency'), $this->argument('asOf')]);
         })->purpose('Read future-due fictional documents with their remaining amounts');
+        Artisan::command('netsis:panel:top-products {from} {to} {limit=10}', function () use ($emit): int {
+            return $emit($this, 'panel:top-products', [$this->argument('from'), $this->argument('to'), $this->argument('limit')]);
+        })->purpose('Rank fictional products by net invoiced base-unit quantity');
         Artisan::command('netsis:panel:order {reference}', function () use ($emit): int {
             return $emit($this, 'panel:order', [$this->argument('reference')]);
         })->purpose('Read scoped historical demo order detail');

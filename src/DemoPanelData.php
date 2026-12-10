@@ -44,6 +44,33 @@ final class DemoPanelData
         ];
     }
 
+    /** Synthetic invoice lines; day is posting date, not order date. */
+    public static function sales(string $account): array
+    {
+        return match ($account) {
+            'CARI-A' => [
+                self::sale('2026-12-01', 'DEMO-SKU', 'invoice', 2000, 6),
+                self::sale('2026-12-04', 'DEMO-SKU', 'return', 2500),
+                self::sale('2026-12-05', 'DEMO-BOLT', 'invoice', 5000),
+                self::sale('2026-12-05', 'DEMO-NUT', 'invoice', 5000),
+                self::sale('2026-12-06', 'DEMO-SKU', 'cancelled', 90000),
+                self::sale('2026-12-07', 'DEMO-NOT-INVOICED', 'pending', 90000),
+                self::sale('2026-12-08', 'DEMO-NET-ZERO', 'invoice', 1000),
+                self::sale('2026-12-09', 'DEMO-NET-ZERO', 'return', 1000),
+            ],
+            'CARI-B' => [self::sale('2026-12-01', 'DEMO-B-ONLY', 'invoice', 99000)],
+            default => throw new ReadFailure('forbidden'),
+        };
+    }
+
+    private static function sale(string $date, string $sku, string $kind, int $milli, int $unitsPerSaleUnit = 1): array
+    {
+        return [
+            'date' => $date, 'sku' => $sku, 'kind' => $kind, 'quantity_milli' => $milli,
+            'base_unit' => 'ADET', 'base_units_per_sale_unit' => $unitsPerSaleUnit,
+        ];
+    }
+
     private static function order(string $ref, string $date, string $portal, string $erp, string $fulfillment, int $ordered, int $delivered): array
     {
         $history = [['date' => $date, 'status' => 'pending']];

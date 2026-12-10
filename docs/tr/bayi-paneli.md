@@ -24,3 +24,18 @@ php examples/standalone/bin/netopenx panel:open-documents TRY 2026-12-10
 Laravel için aynı argümanları `netsis:panel:statement` veya `netsis:panel:open-documents` ile kullanın. Ekstre tarih aralığından önceki açılış bakiyesini, borç/alacak satırlarını, yürüyen ve kapanış bakiyesini verir. TRY ve USD toplanmaz; `_minor` sent/kuruş gibi en küçük birimi ifade eder. Pozitif bakiye bayinin borcudur.
 
 Vadesi bugün veya geçmiş evrak bu listeye girmez. 10.000 TL'lik evraka kesim tarihine kadar işlenen 4.000 TL ödeme düşülür ve 6.000 TL gösterilir. Kapatılmış evrak ve kesimden sonra girilmiş hareketler alınmaz. Demo yalnızca evraka açıkça dağıtılan ödemeyi kullanır; gerçek eşleştirme Netsis'in hesap kapatma kurallarıyla doğrulanmalıdır. Test: `php tests/panel-finance.php`.
+
+## En çok satın alınan ürünler
+
+~~~bash
+php examples/standalone/bin/netopenx panel:top-products 2026-12-01 2026-12-10 5
+php tests/laravel/artisan netsis:panel:top-products 2026-12-01 2026-12-10 5
+~~~
+
+Sıralama ciroya göre değil, seçili aralıkta işlenmiş net satış miktarına göredir. Örnekte 6 adetlik iki paket 12 adettir; 2,500 adet iade sonrası sonuç 9,500 adettir. İade kendi kayıt tarihinde düşer. İptaller, bekleyenler ve net miktarı sıfır ya da negatif ürünler listelenmez. Eşitlikte SKU artan sırada. Varsayılan limit 10, en fazla 50. Demo tüm ürünlerde adet kullanır; farklı temel birimler (ör. kg ve adet) varsa üretim raporunda bunları ayrı gruplamak gerekir. Test: `php tests/panel-ranking.php`.
+
+## Canlıya geçmeden önce
+
+- Sipariş belgesi, onay ve sevk durumlarını müşteri sürümünün test firmasında karşılaştırın. Portal onayı ile ERP onayı aynı alana yazılmamalı.
+- Aynı örnek cari için ekstreyi ve vade raporunu muhasebenin Netsis ekranıyla eşleştirin. Açık tutar doğrudan toplam bakiyeden çıkarılamaz.
+- Fatura ve iade belge tiplerini, kayıt saat dilimini, miktar birimlerini ve erişim yetkilerini doğrulayın. Ulaşılmayan veriyi boş liste veya sıfır diye göstermeyin.
