@@ -16,9 +16,7 @@ Netsis desteği veya her dilde aynı özellik seti anlamına gelmez.
 
 Beş okuma: bayi siparişleri, portal onayı bekleyenler, cari hareketler,
 vadesi gelmemiş açık evrak ve iadeler düşüldükten sonra en çok satın alınan
-ürünler. Sipariş detayı PHP/Laravel örneğinde ayrıca bulunur. Eski PHP
-[dosya köprüsü](eski-php-dosya-koprusu.md), paket kurmadan JSON üretip ayrı
-bir işçiye teslim eder.
+ürünler. Sipariş detayı PHP/Laravel örneğinde ayrıca bulunur.
 
 ## Ortak olan ne?
 

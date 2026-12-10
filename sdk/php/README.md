@@ -14,8 +14,7 @@ php -S 127.0.0.1:8746 -t sdk/php/tests sdk/php/tests/mock-router.php
 ~~~
 
 İkinci terminalde `php sdk/php/examples/standalone/bin/netopenx doctor`
-komutunu çalıştır. [Eski PHP dosya köprüsü](../../docs/tr/eski-php-dosya-koprusu.md)
-ana projenin Composer yükleyicisini veya PHP sürümünü değiştirmez.
+komutunu çalıştır.
 
 ## English
 
