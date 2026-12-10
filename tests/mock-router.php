@@ -18,6 +18,42 @@ if ($path === '/api/v2/public/Ping') {
 if ($path === '/api/v2/public/Version') {
     answer(200, ['mock' => true, 'version' => 'mock-1']);
 }
+if (in_array($path, ['/demo/dealer/profile', '/demo/dealer/quote'], true)) {
+    $scope = match ($_SERVER['HTTP_AUTHORIZATION'] ?? '') {
+        'Bearer fixture-dealer-a' => ['dealer_id' => 'BAYI-A', 'account_code' => 'CARI-A', 'company' => 'DEMO-FIRM', 'branch' => 'MAIN'],
+        'Bearer fixture-dealer-b' => ['dealer_id' => 'BAYI-B', 'account_code' => 'CARI-B', 'company' => 'DEMO-FIRM', 'branch' => 'MAIN'],
+        default => answer(403, ['status' => 'forbidden']),
+    };
+    $isA = $scope['dealer_id'] === 'BAYI-A';
+    $list = $isA ? 'LIST-A' : 'LIST-B';
+    if ($path === '/demo/dealer/profile') {
+        answer(200, ['mock' => true, 'dealer' => [
+            ...$scope, 'display_name' => $isA ? 'Örnek Bayi A' : 'Örnek Bayi B',
+            'active' => true, 'price_list' => $list,
+            'payment_terms_code' => $isA ? 'NET30' : 'PREPAID',
+        ]]);
+    }
+    $sku = $_GET['sku'] ?? '';
+    $quantity = filter_var($_GET['quantity'] ?? null, FILTER_VALIDATE_INT);
+    if ($quantity === false || $quantity < 1 || $quantity > 1000000) {
+        answer(422, ['status' => 'invalid_input']);
+    }
+    if (!in_array($sku, ['DEMO-SKU', 'EXPIRED', 'FOREIGN-QUOTE', 'BAD-PRICE', 'FUTURE-PRICE'], true)) {
+        answer(404, ['status' => 'not_found']);
+    }
+    if ($sku === 'FOREIGN-QUOTE') {
+        $scope['dealer_id'] = 'OTHER';
+    }
+    $tier = $quantity >= 10 ? 10 : 1;
+    answer(200, ['mock' => true, 'quote' => [
+        ...$scope, 'sku' => $sku, 'quantity' => $quantity, 'min_quantity' => $tier,
+        'unit' => 'PCS', 'price_list' => $list,
+        'unit_price_minor' => $sku === 'BAD-PRICE' ? -1 : ($isA ? ($tier === 10 ? 110000 : 120000) : 135000),
+        'currency' => 'TRY', 'vat_basis_points' => 2000, 'vat_included' => false,
+        'effective_at' => $sku === 'FUTURE-PRICE' ? '2098-01-01T00:00:00Z' : '2020-01-01T00:00:00Z',
+        'valid_until' => $sku === 'EXPIRED' ? '2021-01-01T00:00:00Z' : '2099-01-01T00:00:00Z',
+    ]]);
+}
 if (($_SERVER['HTTP_AUTHORIZATION'] ?? '') !== 'Bearer local-read-demo') {
     answer(401, ['status' => 'unauthorized']);
 }

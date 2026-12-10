@@ -41,3 +41,5 @@ After installing the standalone example, copy its bin and vendor directories tog
 After both Composer installs, run `php tests/parity.php` from the repo root. The tests start their own fixture on a temporary port. The [previous order demo](examples/order-transfer/README.md) remains an independent example; it simulates duplicate prevention, a lost response and reconciliation. A legacy JSON queue and a real NetOpenX adapter are future work.
 
 [Catalog and warehouse availability guide](docs/en/catalog-and-warehouse-stock.md)
+
+[Dealer accounts and pricing guide](docs/en/dealer-and-pricing.md)

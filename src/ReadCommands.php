@@ -6,7 +6,7 @@ namespace Kefyusuf\NetOpenX;
 /** Shares output and exit-code semantics, not bootstrapping, between consumers. */
 final class ReadCommands
 {
-    public static function run(callable $client, string $command, array $args): array
+    public static function run(callable $client, string $command, array $args, string $trustedDemoSubject = ''): array
     {
         try {
             if ($command === 'doctor' && $args === []) {
@@ -18,6 +18,15 @@ final class ReadCommands
                 $result = ['status' => 'ok', 'item' => $client()->catalogItem($args[0])];
             } elseif ($command === 'stock:show' && count($args) === 4) {
                 $result = ['status' => 'ok', 'stock' => $client()->warehouseStock(...$args)];
+            } elseif ($command === 'dealer:show' && $args === []) {
+                $dealer = DemoDealerContext::fromTrustedSubject($trustedDemoSubject);
+                $result = ['status' => 'ok', 'dealer' => $client()->dealerProfile($dealer)];
+            } elseif ($command === 'price:show' && count($args) === 2) {
+                $dealer = DemoDealerContext::fromTrustedSubject($trustedDemoSubject);
+                if (!is_string($args[1]) || !preg_match('/\\A[1-9][0-9]{0,6}\\z/', $args[1])) {
+                    throw new ReadFailure('invalid_input');
+                }
+                $result = ['status' => 'ok', 'quote' => $client()->dealerPrice($dealer, $args[0], (int) $args[1])];
             } else {
                 throw new ReadFailure('invalid_input');
             }
