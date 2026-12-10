@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Full synthetic acceptance. Needs the local development runtimes in docs/tr/demo-kabul.md.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+for exe in php composer node npm tsc python go ruby cargo rustfmt; do
+    command -v "$exe" >/dev/null || { printf 'Missing required tool: %s\n' "$exe" >&2; exit 1; }
+done
+php -r 'exit(extension_loaded("curl") && extension_loaded("pdo_sqlite") ? 0 : 1);'
+python -c 'import jsonschema'
+work="$(mktemp -d)"
+trap 'rm -rf -- "$work"' EXIT
+
+for dir in examples/standalone tests/laravel examples/order-transfer; do
+    composer install --working-dir="$dir" --no-interaction --no-progress --prefer-dist
+done
+for test in parity panel-orders panel-finance panel-ranking admission spool; do
+    php "tests/$test.php"
+done
+composer test --working-dir=examples/order-transfer
+
+python tests/contract/verify.py
+python tests/contract/verify_order_lab.py
+python tests/contract/gateway_e2e.py --with-go
+python tests/contract/catalog_e2e.py --with-go
+python tests/contract/node_panel_e2e.py
+python tests/contract/dealer_credit_e2e.py
+python tests/contract/order_lab_e2e.py
+
+(cd sdk/go && go test -count=1 ./... && go vet ./... && go build -buildvcs=false -o "$work/go-gateway" ./cmd/netopenx-gateway)
+python tests/contract/dealer_insights_e2e.py --go-cli "$work/go-gateway"
+
+npm --prefix sdk/node test
+tsc --noEmit --strict --module nodenext --target es2022 tests/contract/node-types.mts tests/contract/node-order-types.mts
+mkdir "$work/npm-consumer"
+root="$PWD"
+npm --cache="$work/npm-cache" pack ./sdk/node --pack-destination "$work" --silent
+(
+    cd "$work/npm-consumer"
+    printf '%s\n' '{"private":true,"type":"module"}' > package.json
+    npm --cache="$work/npm-cache" install --no-audit --offline --ignore-scripts "$work"/*.tgz
+    sed 's#../../sdk/node/order-lab.js#@kefyusuf/netopenx-gateway/order-lab#' "$root/tests/contract/node-order-types.mts" > consumer.mts
+    tsc --noEmit --strict --module nodenext --target es2022 consumer.mts
+    node --input-type=module -e 'import {GatewayClient} from "@kefyusuf/netopenx-gateway"; import {OrderLabClient} from "@kefyusuf/netopenx-gateway/order-lab"; if (!GatewayClient || !OrderLabClient) process.exit(1)'
+)
+
+ruby -c sdk/ruby/gateway.rb
+python tests/contract/runtime_stock_e2e.py ruby sdk/ruby/gateway.rb
+cargo fmt --manifest-path sdk/rust/Cargo.toml --check
+cargo test --locked --manifest-path sdk/rust/Cargo.toml --target-dir "$work/rust"
+cargo build --locked --manifest-path sdk/rust/Cargo.toml --target-dir "$work/rust"
+python tests/contract/runtime_stock_e2e.py "$work/rust/debug/netopenx-kit-rust"
+
+printf '%s\n' 'PASS: full synthetic demo acceptance'

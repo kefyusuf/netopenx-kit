@@ -1,4 +1,4 @@
-# NetOpenX Kit · PHP, Laravel, Node.js, Go ve Ruby
+# NetOpenX Kit · PHP, Laravel, Node.js, Go, Ruby ve Rust
 
 [English](README.en.md)
 
@@ -6,7 +6,7 @@
 
 [Node.js / JavaScript / TypeScript hızlı başlangıç](sdk/node/README.tr.md) · [Türkçe köprü rehberi](docs/tr/ag-gecidi-sozlesmesi.md) · [Node.js bayi paneli demosu](examples/node-dealer-panel/README.md) · [Node.js sentetik sipariş ve mutabakat](examples/node-order-lab/README.md)
 
-[Ruby stok okuma örneği](sdk/ruby/README.md)
+[Ruby stok okuma örneği](sdk/ruby/README.md) · [Rust stok okuma örneği](sdk/rust/README.md) · [Demo kapsamı ve kabul testleri](docs/tr/demo-kabul.md)
 
 ## 1. Laravel’siz çalıştır
 

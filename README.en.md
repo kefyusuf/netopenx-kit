@@ -1,4 +1,4 @@
-# NetOpenX Kit · PHP, Laravel, Node.js, Go and Ruby
+# NetOpenX Kit · PHP, Laravel, Node.js, Go, Ruby and Rust
 
 [Türkçe](README.md)
 
@@ -6,7 +6,7 @@
 
 [Node.js / JavaScript / TypeScript quickstart](sdk/node/README.md) · [Node.js dealer dashboard demo](examples/node-dealer-panel/README.en.md) · [Node.js synthetic order lab](examples/node-order-lab/README.en.md)
 
-[Ruby stock read example](sdk/ruby/README.md)
+[Ruby stock read example](sdk/ruby/README.md) · [Rust stock read example](sdk/rust/README.md) · [Demo coverage and acceptance](docs/en/demo-acceptance.md)
 
 ## Standalone PHP
 
