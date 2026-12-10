@@ -13,6 +13,10 @@ final class ReadCommands
                 $result = $client()->check();
             } elseif ($command === 'panel:orders' && in_array(count($args), [2, 3], true)) {
                 $result = (new DemoDealerPanel($trustedDemoSubject))->orders(...$args);
+            } elseif ($command === 'panel:statement' && count($args) === 3) {
+                $result = (new DemoDealerPanel($trustedDemoSubject))->statement(...$args);
+            } elseif ($command === 'panel:open-documents' && count($args) === 2) {
+                $result = (new DemoDealerPanel($trustedDemoSubject))->openDocuments(...$args);
             } elseif ($command === 'panel:order' && count($args) === 1) {
                 $result = (new DemoDealerPanel($trustedDemoSubject))->order($args[0]);
             } elseif (in_array($command, ['item:show', 'account:show'], true) && count($args) === 1) {

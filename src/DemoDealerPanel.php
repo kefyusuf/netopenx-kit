@@ -45,6 +45,70 @@ final readonly class DemoDealerPanel
         throw new ReadFailure('not_found');
     }
 
+    public function statement(string $currency, string $from, string $to): array
+    {
+        self::currency($currency);
+        [$from, $to] = self::period($from, $to);
+        $opening = $balance = 0;
+        $rows = [];
+        foreach (DemoPanelData::journal($this->dealer->accountCode) as $row) {
+            if ($row['currency'] !== $currency || $row['date'] > $to) {
+                continue;
+            }
+            $balance += $row['debit_minor'] - $row['credit_minor'];
+            if ($row['date'] < $from) {
+                $opening = $balance;
+            } else {
+                $rows[] = [...$row, 'balance_minor' => $balance];
+            }
+        }
+        return $this->success([
+            'currency' => $currency, 'from' => $from, 'to' => $to,
+            'opening_minor' => $opening, 'closing_minor' => $balance, 'transactions' => $rows,
+        ]);
+    }
+
+    public function openDocuments(string $currency, string $asOf): array
+    {
+        self::currency($currency);
+        $asOf = self::date($asOf);
+        $documents = $payments = [];
+        foreach (DemoPanelData::journal($this->dealer->accountCode) as $row) {
+            if ($row['currency'] !== $currency || $row['date'] > $asOf) {
+                continue;
+            }
+            if ($row['due_date'] !== null && $row['due_date'] > $asOf) {
+                $documents[$row['document']] = $row;
+            }
+            if ($row['applies_to'] !== null) {
+                $ref = $row['applies_to'];
+                $payments[$ref] = ($payments[$ref] ?? 0) + $row['credit_minor'];
+            }
+        }
+        $rows = [];
+        foreach ($documents as $ref => $document) {
+            $open = $document['debit_minor'] - ($payments[$ref] ?? 0);
+            if ($open > 0) {
+                $rows[] = [
+                    'document' => $ref, 'date' => $document['date'], 'due_date' => $document['due_date'],
+                    'original_minor' => $document['debit_minor'], 'open_minor' => $open,
+                ];
+            }
+        }
+        usort($rows, static fn (array $a, array $b): int => [$a['due_date'], $a['document']] <=> [$b['due_date'], $b['document']]);
+        return $this->success([
+            'currency' => $currency, 'as_of' => $asOf,
+            'documents' => $rows, 'total_open_minor' => array_sum(array_column($rows, 'open_minor')),
+        ]);
+    }
+
+    private static function currency(string $currency): void
+    {
+        if (!in_array($currency, ['TRY', 'USD'], true)) {
+            throw new ReadFailure('invalid_input');
+        }
+    }
+
     private function success(array $payload): array
     {
         return ['status' => 'ok', 'source' => 'synthetic_fixture', 'scope' => [

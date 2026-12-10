@@ -18,6 +18,32 @@ final class DemoPanelData
         };
     }
 
+    /** Chronological journal. Settlements name the invoice they close. */
+    public static function journal(string $account): array
+    {
+        return match ($account) {
+            'CARI-A' => [
+                self::movement('2026-12-01', 'INV-A-FUTURE', 'TRY', 1000000, '2026-12-20'),
+                self::movement('2026-12-02', 'INV-A-USD', 'USD', 12345, '2026-12-20'),
+                self::movement('2026-12-04', 'PAY-A-1', 'TRY', -400000, appliesTo: 'INV-A-FUTURE'),
+                self::movement('2026-12-05', 'INV-A-TODAY', 'TRY', 200000, '2026-12-10'),
+                self::movement('2026-12-06', 'INV-A-CLOSED', 'TRY', 150000, '2026-12-30'),
+                self::movement('2026-12-07', 'PAY-A-2', 'TRY', -150000, appliesTo: 'INV-A-CLOSED'),
+                self::movement('2026-12-10', 'INV-A-OVERDUE', 'TRY', 150000, '2026-12-09'),
+            ],
+            'CARI-B' => [self::movement('2026-12-01', 'INV-B-PAST', 'TRY', 250000, '2026-12-09')],
+            default => throw new ReadFailure('forbidden'),
+        };
+    }
+
+    private static function movement(string $date, string $document, string $currency, int $delta, ?string $due = null, ?string $appliesTo = null): array
+    {
+        return [
+            'date' => $date, 'document' => $document, 'currency' => $currency, 'due_date' => $due,
+            'debit_minor' => max(0, $delta), 'credit_minor' => max(0, -$delta), 'applies_to' => $appliesTo,
+        ];
+    }
+
     private static function order(string $ref, string $date, string $portal, string $erp, string $fulfillment, int $ordered, int $delivered): array
     {
         $history = [['date' => $date, 'status' => 'pending']];
