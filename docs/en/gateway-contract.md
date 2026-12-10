@@ -15,10 +15,7 @@ and Laravel demo commands are unchanged.
 
 Version [OpenAPI](../../contracts/v1/openapi.json) and
 [the five synthetic cases](../../contracts/v1/examples.json) together.
-Install sdk/conformance/requirements.txt into a Python environment, then run
-python sdk/conformance/verify.py from the repository root. This checks example
-data, response schemas and negative cases; it does not exercise HTTP auth,
-live inventory or the Netsis service.
+Each SDK tests its client behavior in its own suite.
 
 ## Run the local demo
 
@@ -46,9 +43,6 @@ package. Choose warehouse EXACT for a precision case or OFFLINE for source
 unavailability. The demo-b actor cannot read this resource. These are public
 fictional credentials; bind to loopback only. The fixture never calls Netsis.
 
-After setup, run python sdk/conformance/gateway_e2e.py to check HTTP and all
-four clients with the golden cases. The runner selects its own temporary port.
-
 ## Go client
 
 The [independent Go module and CLI](../../sdk/go/README.md) share the same
@@ -56,9 +50,7 @@ gateway and environment variables. On Go 1.25+, run
 `go run ./cmd/netopenx-gateway stock DEMO-SKU W1` from `sdk/go`.
 The amount stays a string in Go as well.
 
-Run `python sdk/conformance/gateway_e2e.py --with-go` from the repository
-root to include Go in the shared tests, and `go test ./...` from `sdk/go`
-for the Go-specific checks.
+Run `bash sdk/go/tests/run.sh` from the repository root for the Go tests.
 
 ## Product card and dealer unit price
 
@@ -80,10 +72,7 @@ These are synthetic, tax-exclusive unit prices. Minor-unit amounts stay
 as text. A missing effective price or a hidden product returns 404; an
 unverifiable source returns 503. A quote does not authorize an order.
 
-Standalone PHP, Laravel, Node.js and Go support both operations.
-The [Node.js quickstart](../../sdk/node/README.md) uses one package for JS
-and TS. Check all five consumers with
-`python sdk/conformance/catalog_e2e.py --with-go`.
+Try these operations with the [native SDK examples](../../README.en.md#try-your-sdk).
 
 ## Dealer order reads
 

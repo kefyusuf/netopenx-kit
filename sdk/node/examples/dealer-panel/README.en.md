@@ -57,19 +57,14 @@ This demo does not connect to Netsis, authenticate real dealers, write
 orders, or check live credit. Historical orders are independent of the write
 demo. [PHP/Laravel dealer panel and finance guide](../../../../docs/en/dealer-panel.md)
 
-HTTP test (Python 3, no additional Python dependencies):
-
-~~~sh
-python sdk/conformance/node_panel_e2e.py
-~~~
+Docker dashboard smoke test: `bash sdk/node/tests/docker-smoke.sh`.
 
 ## Finance and product summaries
 
 The TRY statement closes at 9,500.00 TRY. The 6,000.00 TRY future-due open
 total is calculated separately and excludes documents due on the cutoff.
 DEMO-SKU ranks first at 9.500 units after returns. If insights cannot be
-verified, the page preserves valid orders and catalog data. Additional
-test: `python sdk/conformance/dealer_insights_e2e.py`.
+verified, the page preserves valid orders and catalog data.
 
 ## Optional dealer profile and credit preview
 
@@ -87,5 +82,3 @@ against 6,000.00 TRY available credit; five cost 7,200.00 TRY and are refused.
 This preview uses separate synthetic stock from the catalog page. Even
 an eligible result never authorizes a write. With the optional service disabled,
 the catalog works while the preview page reports that its source is unavailable.
-
-HTTP test: `python sdk/conformance/dealer_credit_e2e.py`.

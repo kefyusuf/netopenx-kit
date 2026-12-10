@@ -58,11 +58,7 @@ Bu örnek canlı Netsis, gerçek bayi girişi, sipariş yazma veya gerçek limit
 kullanmaz. Geçmiş siparişler yazma demosunun kayıtlarına bağlı değildir.
 [PHP/Laravel bayi paneli ve finans örnekleri](../../../../docs/tr/bayi-paneli.md)
 
-HTTP testi (Python 3, ek Python paketi gerekmez):
-
-~~~sh
-python sdk/conformance/node_panel_e2e.py
-~~~
+Docker panel testi: `bash sdk/node/tests/docker-smoke.sh`.
 
 ## Cari ve ürün özetleri
 
@@ -70,7 +66,7 @@ Aynı dönemin TRY ekstresi 9.500,00 TL kapanış bakiyesi verir. 6.000,00 TL
 açık toplam ayrı hesaplanır; vadesi bugün olan evrak dahil değildir.
 Ürün sıralamasında DEMO-SKU için 9,500 adet, iadeler düşüldükten sonraki
 net miktardır. Cari veri okunamazsa panel doğrulanmış sipariş ve katalog
-bilgilerini korur. Ek test: `python sdk/conformance/dealer_insights_e2e.py`.
+bilgilerini korur.
 
 ## Bayi profili ve limit ön kontrolü (isteğe bağlı)
 
@@ -89,5 +85,3 @@ Panelde **Bayi profili ve limit ön kontrolü** bağlantısını açın. Üç ad
 dışındadır. Bu ekran katalog sayfasından ayrı sahte veri kullanır. Sonuç
 uygun olsa bile sipariş yazma yetkisi vermez. Ayar yoksa katalog paneli
 çalışır, ön kontrol ekranı kaynağın doğrulanamadığını gösterir.
-
-HTTP testi: `python sdk/conformance/dealer_credit_e2e.py`.

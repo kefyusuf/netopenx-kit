@@ -76,4 +76,4 @@ JavaScript ve TypeScript aynı pakette `@kefyusuf/netopenx-gateway/order-lab`
 alt yolunu kullanır. SDK sonucu durum alanına göre ayırır. Bu örnek npm'de
 yayımlanmamıştır.
 
-Test: `python sdk/conformance/order_lab_e2e.py`.
+Node.js SDK testleri: `bash sdk/node/tests/run.sh`.

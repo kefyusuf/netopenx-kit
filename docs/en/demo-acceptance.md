@@ -10,17 +10,9 @@ Node.js example.
 
 ## Try one SDK
 
-[Start the shared fixture](local-fixtures.md) and use the [SDK’s native command](../../README.en.md#try-your-sdk). Python is only required for the automated comparison below.
+[Start the shared fixture](local-fixtures.md) and use the [SDK’s native command](../../README.en.md#try-your-sdk).
 
-## Cross-SDK comparison
-
-`python sdk/conformance/demo_parity.py all` calls each SDK’s own example
-and compares the same expected outcomes. To run a subset pick any of
-`php`, `laravel`, `node-js`, `node-ts`, `go`, `ruby`, or `rust`.
-Add `--show-results` to display synthetic responses. The comparison creates
-disposable state per SDK and stops only the processes it starts.
-
-## What every SDK verifies
+## Synthetic example coverage
 
 - Product card, warehouse stock (exact decimal and confirmed zero), and two price tiers
 - Dealer orders, pending portal approval, account movements, open future-due documents and top products
@@ -29,23 +21,14 @@ disposable state per SDK and stops only the processes it starts.
 
 The respective SDK’s `tests/` directory contains deeper runtime-specific tests.
 
-## Clean-source acceptance
+## SDK tests
 
-Use Bash or WSL. Install PHP 8.4 with cURL and PDO SQLite, Composer 2, Node.js
-24+ and npm, TypeScript 5.9 on PATH, Go 1.25+, Ruby 3.3, Rust 1.96 with
-Cargo and rustfmt, and Python 3.
-
-~~~sh
-python -m pip install -r sdk/conformance/requirements.txt
-bash sdk/acceptance.sh
-~~~
-
-The gate builds or installs dependencies with the standard tools and sends
-requests only to local synthetic services. It exercises shared contracts,
-dealer isolation, explicit failures, JavaScript and TypeScript package
-consumption, duplicate and uncertain submissions, and reconciliation without
-a second ERP document. Browser rendering, performance, and production
-compatibility are outside the automated gate.
+From the repository root, run one SDK’s tests with, for example,
+`bash sdk/ruby/tests/run.sh`. PHP, Laravel, Node.js, Go and Rust have their
+own `tests/run.sh` entry points. Each requires its own runtime, not the
+other SDKs. If every runtime is available, `bash sdk/acceptance.sh`
+runs these independent suites. The Docker dashboard smoke test runs
+separately in GitHub Actions.
 
 [Separate test-company verification (#10)](https://github.com/kefyusuf/netopenx-kit/issues/10)
 is required for live ERP claims. Publishing and production deployment are

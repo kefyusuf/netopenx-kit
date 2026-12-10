@@ -48,13 +48,13 @@ Composer kurulumu ilgili rehberde. TypeScript için Node.js satırındaki
 [Sentetik fixture rehberi](docs/tr/yerel-fixture.md) isteğe bağlı sipariş yazma
 simülatörünü de gösterir. Demo komutları için Python gerekmez.
 
-Ortak akış: ürün kartı, depo stoku ve kademeli fiyat → bayi siparişleri, bekleyen onay, cari hareketler, vadesi gelmemiş evrak ve en çok alınan ürünler → bayi profili ve limit ön kontrolü → sipariş aktarımı, tekrar önleme ve kayıp yanıt sonrası mutabakat. Örneğin limit yetersizken sipariş belgesi oluşmadığı, yanıt kaybolduğunda ise ikinci yazma yapmadan belgenin bulunduğu kontrol edilir.
+Ortak akış: ürün kartı, depo stoku ve kademeli fiyat → bayi siparişleri, bekleyen onay, cari hareketler, vadesi gelmemiş evrak ve en çok alınan ürünler → bayi profili ve limit ön kontrolü → sipariş aktarımı, tekrar önleme ve kayıp yanıt sonrası mutabakat. Örneğin limit yetersizken sipariş belgesi oluşmadığı, yanıt kaybolduğunda ise ikinci yazma yapmadan belgenin bulunduğu görülebilir.
 
 ## Mimari ve doğrulama
 
 - [HTTP sözleşmeleri](contracts/v1/) ortak veri biçimlerini tanımlar. Her SDK’nın [kendi örnekleri ve testleri](sdk/) vardır.
 - [Mimari rehber](docs/tr/ag-gecidi-sozlesmesi.md) okuma servisiyle ayrı, geçici yazma simülatörünün sınırlarını açıklar.
-- [Demo senaryoları ve kabul testi](docs/tr/demo-kabul.md) temiz kurulum adımlarını gösterir. [GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) bunları ve Docker panelini ayrı işler olarak çalıştırır.
+- [Demo senaryoları ve kabul testi](docs/tr/demo-kabul.md) temiz kurulum adımlarını gösterir. [GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) SDK’ların kendi testlerini ve Docker panel testini ayrı işler olarak çalıştırır.
 
 Tek bir SDK’nın testlerini çalıştırmak için örneğin `bash sdk/ruby/tests/run.sh` kullan. Diğer SDK’lar da kendi `tests/run.sh` girişine sahip.
 

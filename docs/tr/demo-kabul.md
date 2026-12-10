@@ -9,17 +9,9 @@ kalır. Docker bayi paneli ayrı, salt okunur bir Node.js örneğidir.
 
 ## Tek bir SDK ile dene
 
-[Ortak fixture’ı başlat](yerel-fixture.md) ve [SDK’nın yerel komutunu](../../README.md#kendi-sdknla-dene) çalıştır. Python yalnızca aşağıdaki otomatik karşılaştırmada gerekir.
+[Ortak fixture’ı başlat](yerel-fixture.md) ve [SDK’nın yerel komutunu](../../README.md#kendi-sdknla-dene) çalıştır.
 
-## Diller arası karşılaştırma
-
-`python sdk/conformance/demo_parity.py all` her SDK’nın kendi örneğini
-çağırır ve aynı çıktıları karşılaştırır. Hepsi yerine `php`, `laravel`,
-`node-js`, `node-ts`, `go`, `ruby` veya `rust` seçebilirsin.
-`--show-results` eklemek sentetik yanıtları listeler. Çalıştırıcı her SDK
-için yeni geçici durum açar ve yalnız kendi servislerini temizler.
-
-## Her SDK’da doğrulanan işler
+## Sentetik örneklerin kapsamı
 
 - Ürün kartı, depo stoku (tam ondalık değer ve doğrulanmış sıfır) ve iki fiyat kademesi
 - Bayi siparişi ve portal onayı bekleyenler, cari hareketleri, vadesi gelmemiş evrak ve en çok alınan ürünler
@@ -28,22 +20,13 @@ için yeni geçici durum açar ve yalnız kendi servislerini temizler.
 
 Daha derin, dile özgü testler ilgili SDK’nın `tests/` klasöründedir.
 
-## Temiz kopyada kabul
+## SDK testleri
 
-Bash/WSL kullanın. PHP 8.4 (cURL, PDO SQLite), Composer 2, Node.js 24+ ve npm, PATH üzerinde TypeScript 5.9,
-Go 1.25+, Ruby 3.3, Rust 1.96 (Cargo + rustfmt) ve Python 3 gerekir.
-
-~~~sh
-python -m pip install -r sdk/conformance/requirements.txt
-bash sdk/acceptance.sh
-~~~
-
-Testler uygun araçlarla paket derler veya kurar ve yalnızca yerel sentetik
-servislere ürün isteği gönderir. Sağlık, stok ve fiyat için paylaşılan
-sözleşme; bayi ayrımı; belirsiz verinin sıfıra dönüşmemesi; JavaScript ve
-TypeScript paket kurulumları; siparişin tekrarlanması, yanıtın kaybolması
-ve ikinci belge yazılmadan mutabakat doğrulanır. Tarayıcı görsel kontrolü,
-performans ve üretim uyumluluğu bu kapının parçası değildir.
+Tek bir SDK için repo kökünden örneğin `bash sdk/ruby/tests/run.sh` çalıştır.
+PHP, Laravel, Node.js, Go ve Rust için ilgili SDK’nın `tests/run.sh` girişini
+kullan. Her komut kendi çalışma ortamını gerektirir; diğer diller gerekmez.
+Bütün çalışma ortamları kuruluysa `bash sdk/acceptance.sh` bu bağımsız
+testleri sırayla çalıştırır. Docker panel testi GitHub Actions’ta ayrı çalışır.
 
 Gerçek ERP doğrulaması için [ayrı test firması ve sürüm doğrulaması (#10)](https://github.com/kefyusuf/netopenx-kit/issues/10)
 gerekir. Yayın, paket kaydı ve üretim dağıtımı ayrı kararlardır.

@@ -14,10 +14,10 @@ Define a consumer-facing HTTP/JSON contract independently of Logo's raw
 REST payloads. A gateway installed in the customer's network owns ERP
 credentials, dealer/company/branch policy, pricing, stock and order writes.
 Language SDKs implement transport and domain decoding. A new SDK may add
-its own package metadata, examples and conformance adapter without changing
+its own package metadata, examples and its own tests without changing
 other SDKs. PHP and Laravel share one PHP client; JavaScript and TypeScript
 share one npm distribution. Go should be the first non-PHP/non-Node
-conformance client, followed by Rust and Ruby as demand warrants.
+client, followed by Rust and Ruby as demand warrants.
 
 ## Trade-offs and release gates
 
@@ -28,7 +28,7 @@ A new repository would discard visible project context with no benefit to
 the first implementation slice.
 
 M0 adds only an OpenAPI draft and offline example checks. M1 implements a
-loopback fixture gateway and starts runtime parity checks. Laravel and the
+loopback fixture gateway and starts runtime-specific tests. Laravel and the
 standalone PHP workflow must keep working independently of Node. Later
 phases cover dealer reads and order flow. Real ERP behavior depends on the
 isolated test-company verification in issue #10. Do not label a mock pass as
@@ -39,5 +39,5 @@ change the current default branch as part of this ADR.
 
 The initial root PHP package was moved to `sdk/php` without changing its
 Composer identifier. The Laravel adapter now has its own package under
-`sdk/laravel`. Examples, simulations and the shared conformance runner are
+`sdk/laravel`. Examples, simulations and tests are
 under `sdk/`; contracts and documentation stay language-neutral at the root.
