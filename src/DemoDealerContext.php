@@ -17,6 +17,11 @@ final readonly class DemoDealerContext
         return match ($subject) {
             'MEMBER-A' => new self('BAYI-A', 'CARI-A', 'fixture-dealer-a'),
             'MEMBER-B' => new self('BAYI-B', 'CARI-B', 'fixture-dealer-b'),
+            'RISK-STALE' => new self('BAYI-A', 'CARI-A', 'fixture-risk-stale'),
+            'RISK-OFFLINE' => new self('BAYI-A', 'CARI-A', 'fixture-risk-offline'),
+            'RISK-EXACT' => new self('BAYI-A', 'CARI-A', 'fixture-risk-exact'),
+            'RISK-FOREIGN' => new self('BAYI-A', 'CARI-A', 'fixture-risk-foreign'),
+            'RISK-INACTIVE' => new self('BAYI-A', 'CARI-A', 'fixture-risk-inactive'),
             default => throw new ReadFailure('forbidden'),
         };
     }

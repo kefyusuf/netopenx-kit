@@ -134,10 +134,39 @@ try {
         }
         echo 'PASS dealer parity: '.$command.' '.$subject.' '.$status.PHP_EOL;
     }
+    foreach ([
+        ['MEMBER-A', ['DEMO-SKU','3','W1'], 0, 'eligible', 'within_limit', 432000],
+        ['MEMBER-A', ['DEMO-SKU','5','W1'], 2, 'denied', 'credit_limit_exceeded', 720000],
+        ['MEMBER-B', ['DEMO-SKU','3','W1'], 2, 'review_required', 'credit_limit_exceeded', 486000],
+        ['RISK-EXACT', ['DEMO-SKU','3','W1'], 0, 'eligible', 'within_limit', 432000],
+        ['MEMBER-A', ['ROUNDING','1','W1'], 0, 'eligible', 'within_limit', 4],
+        ['MEMBER-A', ['DEMO-SKU','1','EMPTY'], 2, 'denied', 'insufficient_stock', null],
+        ['MEMBER-A', ['DEMO-SKU','1','STALE'], 3, 'indeterminate', 'stock_stale', null],
+        ['MEMBER-A', ['DEMO-SKU','1','OFFLINE'], 3, 'indeterminate', 'stock_unavailable', null],
+        ['MEMBER-A', ['EXPIRED','2','W1'], 3, 'indeterminate', 'price_stale', null],
+        ['RISK-STALE', ['DEMO-SKU','3','W1'], 3, 'indeterminate', 'risk_stale', null],
+        ['RISK-OFFLINE', ['DEMO-SKU','3','W1'], 3, 'indeterminate', 'risk_unavailable', null],
+        ['RISK-FOREIGN', ['DEMO-SKU','3','W1'], 3, 'indeterminate', 'risk_invalid_response', null],
+        ['RISK-INACTIVE', ['DEMO-SKU','3','W1'], 2, 'denied', 'dealer_inactive', null],
+    ] as [$subject, $args, $exit, $decision, $reason, $gross]) {
+        $env = ['NETOPENX_DEMO_SUBJECT' => $subject];
+        $left = invoke('php', 'order:preview', $args, $env);
+        $right = invoke('laravel', 'order:preview', $args, $env);
+        [$code, $view] = $left;
+        check($left === $right && $code === $exit && ($view['status'] ?? '') === $decision
+            && ($view['reason'] ?? '') === $reason && ($view['write_authorized'] ?? null) === false
+            && ($view['gross_minor'] ?? null) === $gross,
+            'Risk preview parity '.json_encode([$subject, $args, $left, $right]));
+        echo 'PASS order preview: '.$subject.' '.$reason.PHP_EOL;
+    }
+    foreach (['php', 'laravel'] as $target) {
+        [$code, $out] = invoke($target, 'order:preview', ['DEMO-SKU','3','W1'], ['NETOPENX_DEMO_SUBJECT' => '']);
+        check($code === 2 && ($out['status'] ?? '') === 'forbidden' && !isset($out['gross_minor']), 'Risk identity required');
+    }
     $timeout = invoke('php', 'item:show', ['SLOW']);
     check($timeout[0] === 3 && $timeout[1]['status'] === 'timeout', 'Timeout not distinguished');
     echo "PASS real HTTP timeout and independent installation\n";
-    echo "36 scenarios passed\n";
+    echo "50 scenarios passed\n";
 } finally {
     $server->stop(0.5);
 }

@@ -49,3 +49,5 @@ Bağımsız örneği kurduktan sonra örneğin `bin/` ve `vendor/` klasörlerini
 [Katalog ve depo bazlı stok rehberi](docs/tr/katalog-ve-depo-stogu.md)
 
 [Bayi hesabı ve fiyat rehberi](docs/tr/bayi-ve-fiyat.md)
+
+[Sipariş ön kontrolü](docs/tr/siparis-on-kontrolu.md)

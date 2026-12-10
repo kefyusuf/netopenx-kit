@@ -23,10 +23,12 @@ final class ReadCommands
                 $result = ['status' => 'ok', 'dealer' => $client()->dealerProfile($dealer)];
             } elseif ($command === 'price:show' && count($args) === 2) {
                 $dealer = DemoDealerContext::fromTrustedSubject($trustedDemoSubject);
-                if (!is_string($args[1]) || !preg_match('/\\A[1-9][0-9]{0,6}\\z/', $args[1])) {
-                    throw new ReadFailure('invalid_input');
-                }
-                $result = ['status' => 'ok', 'quote' => $client()->dealerPrice($dealer, $args[0], (int) $args[1])];
+                $quantity = self::quantity($args[1]);
+                $result = ['status' => 'ok', 'quote' => $client()->dealerPrice($dealer, $args[0], $quantity)];
+            } elseif ($command === 'order:preview' && count($args) === 3) {
+                $dealer = DemoDealerContext::fromTrustedSubject($trustedDemoSubject);
+                $quantity = self::quantity($args[1]);
+                $result = (new MockOrderPreview($client()))->assess($dealer, $args[0], $quantity, $args[2]);
             } else {
                 throw new ReadFailure('invalid_input');
             }
@@ -36,11 +38,20 @@ final class ReadCommands
 
         return [
             match ($result['status']) {
-                'ok' => 0,
-                'invalid_input', 'invalid_config', 'unauthorized', 'forbidden', 'not_found' => 2,
+                'ok', 'eligible' => 0,
+                'invalid_input', 'invalid_config', 'unauthorized', 'forbidden', 'not_found', 'denied', 'review_required' => 2,
                 default => 3,
             },
             ['mode' => 'mock', ...$result],
         ];
+    }
+
+    private static function quantity(mixed $value): int
+    {
+        if (!is_string($value) || !preg_match('/\\A[1-9][0-9]{0,6}\\z/', $value) || (int) $value > 1000000) {
+            throw new ReadFailure('invalid_input');
+        }
+
+        return (int) $value;
     }
 }

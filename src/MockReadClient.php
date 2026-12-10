@@ -103,6 +103,16 @@ final readonly class MockReadClient
         return DealerPayload::quote($data, $dealer, $sku, $quantity, time());
     }
 
+    public function dealerRisk(DemoDealerContext $dealer): DemoRiskSnapshot
+    {
+        $data = $this->get('/demo/dealer/risk', true, $dealer->fixtureToken())['risk'] ?? null;
+        if (!is_array($data)) {
+            throw new ReadFailure('invalid_response');
+        }
+
+        return DemoRiskSnapshot::fromMock($data, $dealer, time());
+    }
+
     private static function validateKey(string $key): void
     {
         if (!preg_match('/\\A[A-Z0-9][A-Z0-9_-]{0,63}\\z/', $key)) {
