@@ -34,7 +34,7 @@ php tests/laravel/artisan netsis:item:show DEMO-SKU
 php tests/laravel/artisan netsis:account:show DEMO-CARI
 ~~~
 
-Laravel, Composer üzerinden servis sağlayıcısını otomatik keşfeder. Üst klasöre Laravel kurulmaz. Örnekler paketi ZIP içinden yerel Composer yolu ile yükler; paket GitHub/Packagist’te yayımlanmadı.
+Laravel, Composer üzerinden servis sağlayıcısını otomatik keşfeder. Üst klasöre Laravel kurulmaz. Örnekler paketi bu kaynak ağacından, yerel Composer yolu ile yükler. Bu kılavuz GitHub Releases veya Packagist üzerinden kurulum gerektirmez.
 
 ## 3. Eski projeden ayrı klasör
 
@@ -44,7 +44,7 @@ Bağımsız örneği kurduktan sonra örneğin `bin/` ve `vendor/` klasörlerini
 
 İki Composer kurulumu tamamlandıktan sonra proje kökünden `php tests/parity.php` çalıştırın. Test kendi sahte HTTP sunucusunu ayrı portta başlatır. Normal kullanım için başlattığınız sunucuyu önceden kapatmanız gerekmez.
 
-[Önceki sipariş aktarımı demosu](examples/order-transfer/README.md) ayrı bir örnektir; sahte ERP’de çift sipariş ve kaydedilip yanıtı kaybolan sipariş senaryolarını gösterir. Eski uygulamadan JSON dosyasıyla iş alma köprüsü ve gerçek Netsis uyarlayıcısı sonraki adımdır. [Mimari tasarım](docs/tr/mimari-tasarim.md)
+[Önceki sipariş aktarımı demosu](examples/order-transfer/README.md) ayrı bir örnektir; sahte ERP’de çift sipariş ve kaydedilip yanıtı kaybolan sipariş senaryolarını gösterir. [Eski PHP için JSON köprüsü](docs/tr/eski-php-dosya-koprusu.md) yerel simülasyonda kullanılabilir. [Gerçek Netsis adaptörü ve test firması doğrulaması](https://github.com/kefyusuf/netopenx-php/issues/10) ayrı takip ediliyor. [Mimari tasarım](docs/tr/mimari-tasarim.md)
 
 [Katalog ve depo bazlı stok rehberi](docs/tr/katalog-ve-depo-stogu.md)
 
