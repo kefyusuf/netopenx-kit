@@ -32,3 +32,9 @@ const portal: 'pending' | 'approved' | 'rejected' | undefined = orderList.orders
 void portal;
 // @ts-expect-error The filter is for portal approval only.
 await client.orders('2026-12-01', '2026-12-10', 'not_submitted');
+
+const insights = await client.insights('2026-12-01', '2026-12-10', 'TRY');
+const closing: string = insights.closing_minor;
+void closing;
+// @ts-expect-error The demo does not support currency conversion.
+await client.insights('2026-12-01', '2026-12-10', 'EUR');

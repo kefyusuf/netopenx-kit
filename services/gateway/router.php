@@ -27,6 +27,7 @@ if ($uri === '/v1/health') {
     reply(200, ['status' => 'ok', 'component' => 'gateway']);
 }
 $kind = match (true) {
+    preg_match('~\A/v1/dealer/insights/([^/]+)/([^/]+)/([^/]+)\z~', $uri, $parts) === 1 => 'insights',
     preg_match('~\A/v1/dealer/orders/([^/]+)/([^/]+)/([^/]+)\z~', $uri, $parts) === 1 => 'orders',
     preg_match('~\A/v1/catalog/items/([^/]+)/warehouses/([^/]+)/stock\z~', $uri, $parts) === 1 => 'stock',
     preg_match('~\A/v1/catalog/items/([^/]+)/price/([^/]+)\z~', $uri, $parts) === 1 => 'price',
@@ -44,20 +45,43 @@ $dealer = match ($_SERVER['HTTP_AUTHORIZATION'] ?? '') {
 if ($dealer === null) {
     reply(401, ['code' => 'unauthenticated']);
 }
-if ($kind === 'orders') {
+if (in_array($kind, ['orders', 'insights'], true)) {
     // Explicit local fixture imports keep the no-Composer quickstart runnable.
     foreach (['ReadFailure', 'DemoDealerContext', 'DemoPanelData', 'DemoDealerPanel'] as $class) {
         require_once __DIR__.'/../../src/'.$class.'.php';
     }
     try {
-        $result = (new \Kefyusuf\NetOpenX\DemoDealerPanel('MEMBER-'.$dealer))->orders($parts[1], $parts[2], $parts[3]);
+        $panel = new \Kefyusuf\NetOpenX\DemoDealerPanel('MEMBER-'.$dealer);
+        [$from, $to, $option] = array_slice($parts, 1);
+        if ($kind === 'orders') {
+            reply(200, ['orders' => $panel->orders($from, $to, $option)['orders']]);
+        }
+        $statement = $panel->statement($option, $from, $to);
+        $open = $panel->openDocuments($option, $to);
+        $ranking = $panel->topProducts($from, $to, '5');
     } catch (\Kefyusuf\NetOpenX\ReadFailure $failure) {
         if ($failure->kind === 'invalid_input') {
             reply(400, ['code' => 'invalid_input']);
         }
         reply(503, ['code' => 'upstream_unavailable']);
     }
-    reply(200, ['orders' => $result['orders']]);
+    reply(200, [
+        'currency' => $option, 'from' => $from, 'to' => $to,
+        'opening_minor' => (string) $statement['opening_minor'],
+        'closing_minor' => (string) $statement['closing_minor'],
+        'movements' => array_map(static fn (array $row): array => [
+            'document' => $row['document'], 'date' => $row['date'],
+            'debit_minor' => (string) $row['debit_minor'], 'credit_minor' => (string) $row['credit_minor'],
+            'balance_minor' => (string) $row['balance_minor'],
+        ], $statement['transactions']),
+        'total_open_minor' => (string) $open['total_open_minor'],
+        'open_documents' => array_map(static fn (array $row): array => [
+            'document' => $row['document'], 'due_date' => $row['due_date'], 'open_minor' => (string) $row['open_minor'],
+        ], $open['documents']),
+        'top_products' => array_map(static fn (array $row): array => [
+            'sku' => $row['sku'], 'base_unit' => $row['base_unit'], 'net_base_milli' => (string) $row['net_base_milli'],
+        ], $ranking['products']),
+    ]);
 }
 $sku = $parts[1];
 $value = $parts[2] ?? null;

@@ -359,6 +359,93 @@
           }
         }
       }
+    },
+    "/v1/dealer/insights/{from}/{to}/{currency}": {
+      "get": {
+        "operationId": "getDealerInsights",
+        "description": "Read a statement, future-due open documents as of the end of the range, and five products ranked by net invoiced base quantity, scoped to the authenticated demo dealer. No rates or currency conversion.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])"
+            }
+          },
+          {
+            "name": "to",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TRY",
+                "USD"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact text amounts for the selected currency and quantity ranking independent of currency.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealerInsights"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid inclusive date range or unsupported currency.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dealer insights could not be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -641,6 +728,143 @@
         },
         "required": [
           "orders"
+        ],
+        "additionalProperties": false
+      },
+      "DealerInsights": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "TRY",
+              "USD"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])"
+          },
+          "opening_minor": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]{0,17})(?![\\s\\S])"
+          },
+          "closing_minor": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]{0,17})(?![\\s\\S])"
+          },
+          "movements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "document": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])"
+                },
+                "debit_minor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,17})(?![\\s\\S])"
+                },
+                "credit_minor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,17})(?![\\s\\S])"
+                },
+                "balance_minor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,17})(?![\\s\\S])"
+                }
+              },
+              "required": [
+                "document",
+                "date",
+                "debit_minor",
+                "credit_minor",
+                "balance_minor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_open_minor": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,17})(?![\\s\\S])"
+          },
+          "open_documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "document": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+                },
+                "due_date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])"
+                },
+                "open_minor": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,17}(?![\\s\\S])"
+                }
+              },
+              "required": [
+                "document",
+                "due_date",
+                "open_minor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "top_products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+                },
+                "base_unit": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9_-]{0,63}(?![\\s\\S])"
+                },
+                "net_base_milli": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,17}(?![\\s\\S])"
+                }
+              },
+              "required": [
+                "sku",
+                "base_unit",
+                "net_base_milli"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "currency",
+          "from",
+          "to",
+          "opening_minor",
+          "closing_minor",
+          "movements",
+          "total_open_minor",
+          "open_documents",
+          "top_products"
         ],
         "additionalProperties": false
       }

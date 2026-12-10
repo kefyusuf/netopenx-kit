@@ -98,3 +98,13 @@ dahildir; `approval` portal filtresidir: `all`, `pending`, `approved` veya
 
 Node.js: `await client.orders('2026-12-01', '2026-12-10', 'pending')`.
 [İki sipariş listesinin panel örneği](../../examples/node-dealer-panel/README.md).
+
+## Cari özet ve ürün sıralaması
+
+`GET /v1/dealer/insights/{from}/{to}/{currency}` seçilen tarih aralığında
+cari hareketleri, dönem sonu itibarıyla vadesi gelmemiş açık evrakı ve en
+çok satın alınan beş ürünü birlikte okur. TRY ve USD ayrı sorgulanır.
+Ürün sıralaması ciroya göre değil, iade düşülmüş faturalanan miktara göre
+yapılır; eşitlikte ürün kodu sırası kullanılır. API, en küçük para birimi
+(`_minor`) ve binde bir miktar (`_milli`) değerlerini metin olarak döndürür.
+Node.js karşılığı: `client.insights('2026-12-01', '2026-12-10', 'TRY')`.

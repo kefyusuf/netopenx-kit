@@ -38,6 +38,18 @@ export type DealerOrder = {
   fulfillment: 'not_started' | 'partial' | 'delivered';
 };
 export type DealerOrders = { orders: DealerOrder[] };
+export type DealerCurrency = 'TRY' | 'USD';
+export type DealerInsights = {
+  from: string;
+  to: string;
+  currency: DealerCurrency;
+  opening_minor: string;
+  closing_minor: string;
+  total_open_minor: string;
+  movements: { document: string; date: string; debit_minor: string; credit_minor: string; balance_minor: string }[];
+  open_documents: { document: string; due_date: string; open_minor: string }[];
+  top_products: { sku: string; base_unit: string; net_base_milli: string }[];
+};
 export type ErrorResult = { code: string };
 export class GatewayError extends Error {
   readonly code: string;
@@ -50,6 +62,7 @@ export class GatewayClient {
   product(sku: string): Promise<Product>;
   price(sku: string, quantity: number): Promise<PriceQuote>;
   orders(from: string, to: string, approval?: OrderApprovalFilter): Promise<DealerOrders>;
+  insights(from: string, to: string, currency: DealerCurrency): Promise<DealerInsights>;
 }
 export function runGatewayCommand(
   args: readonly string[], url: string, token?: string,

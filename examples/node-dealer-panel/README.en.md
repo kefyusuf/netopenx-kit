@@ -50,3 +50,11 @@ HTTP test (Python 3, no additional Python dependencies):
 ~~~sh
 python tests/contract/node_panel_e2e.py
 ~~~
+
+## Finance and product summaries
+
+The TRY statement closes at 9,500.00 TRY. The 6,000.00 TRY future-due open
+total is calculated separately and excludes documents due on the cutoff.
+DEMO-SKU ranks first at 9.500 units after returns. If insights cannot be
+verified, the page preserves valid orders and catalog data. Additional
+test: `python tests/contract/dealer_insights_e2e.py`.
