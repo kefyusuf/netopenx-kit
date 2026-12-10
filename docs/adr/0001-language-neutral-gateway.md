@@ -29,7 +29,7 @@ the first implementation slice.
 
 M0 adds only an OpenAPI draft and offline example checks. M1 implements a
 loopback fixture gateway and starts runtime parity checks. Laravel and the
-standalone legacy workflow must keep working independently of Node. Later
+standalone PHP workflow must keep working independently of Node. Later
 phases cover dealer reads and order flow. Real ERP behavior depends on the
 isolated test-company verification in issue #10. Do not label a mock pass as
 NetOpenX compatibility. Do not publish SDKs, enable production access or

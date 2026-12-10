@@ -1,7 +1,7 @@
-# NetOpenX for PHP · Laravel ve eski PHP entegrasyonu
+# NetOpenX for PHP · PHP ve Laravel entegrasyonu
 ## v0.2 mimari tasarımı
 
-**Karar:** Diller arası bir monorepo. Düz PHP çekirdeği
+**Karar:** Diller arası bir monorepo. PHP çekirdeği
 `sdk/php` altında `kefyusuf/netopenx-php`; Laravel entegrasyonu
 `sdk/laravel` altında `kefyusuf/netopenx-laravel`. Adaptör çekirdeğe
 Composer bağımlılığıyla bağlanır; kökte Composer paketi yoktur.
@@ -9,8 +9,7 @@ Composer bağımlılığıyla bağlanır; kökte Composer paketi yoktur.
 ## Kullanıcı akışları
 
 - **Laravel:** Composer ile kur → Laravel servis sağlayıcısı otomatik keşfedilir → uygulama çekirdeği servis kapsayıcısından alır → aynı istemciyle bağlantıyı kontrol eder ve kart okur.
-- **Eski PHP:** Web kökü dışında `integrations/netopenx` gibi ayrı bir çalışma klasörü oluştur → bağımlılıkları oraya kur → kendi PHP CLI sürümüyle çalıştır. Ana kodun `vendor` dizinini kullanmaz, dosyalarını yüklemez ve Laravel’e ihtiyaç duymaz.
-- **Dosyayla bağlantı gereken eski PHP:** Eski uygulama yalnızca sürümlü JSON üretir. Ayrı süreç dosyayı doğrular ve işlemi yürütür. Ana uygulama kendi PHP sürümünü yükseltmek zorunda kalmaz; entegrasyon kodu ise kendi desteklenen PHP sürümünde çalışır.
+- **PHP:** Web kökü dışında `integrations/netopenx` gibi ayrı bir çalışma klasörü oluştur → bağımlılıkları oraya kur → kendi PHP CLI sürümüyle çalıştır. Ana kodun `vendor` dizinini kullanmaz, dosyalarını yüklemez ve Laravel’e ihtiyaç duymaz.
 
 ## Repo
 
@@ -39,29 +38,16 @@ netopenx-kit/
   composer.lock
   vendor/
   config/                    ERP ayarları sürece özel, web’den erişilemez
-  var/inbox/
-  var/processing/
-  var/results/
 ~~~
 
-Sunucu yolları örnektir. Klasör proje dizininde de olabilir, ancak public web kökünün altında olmamalı; `config`, `vendor`, kuyruk ve sonuç dosyaları HTTP üzerinden sunulmamalı. PHP 8.3+ CLI ayrı kurulabiliyorsa aynı makinede çalışır. Mümkün değilse modern PHP kullanan ayrı bir servis/makine gerekir. Yerel Docker varsa konteyner ayrı süreç için bir uygulama seçeneği; v0.2’de şart değil.
+Sunucu yolları örnektir. Klasör proje dizininde de olabilir, ancak public web kökünün altında olmamalı; `config` ve `vendor` dizinleri HTTP üzerinden sunulmamalı. PHP 8.3+ CLI ayrı kurulabiliyorsa aynı makinede çalışır. Mümkün değilse modern PHP kullanan ayrı bir servis/makine gerekir. Yerel Docker varsa konteyner ayrı süreç için bir uygulama seçeneği; v0.2’de şart değil.
 
 Örnek kullanım hedefi: `php bin/netopenx doctor` ve `php bin/netopenx item:show DEMO-SKU`. Laravel karşılıkları Artisan üzerinden sunulur. Bunlar tasarlanan komutlardır, henüz yayımlanmadı. Eski uygulama içinde yeni `vendor/autoload.php` yükleme veya siparişin HTTP isteği sırasında dış ERP’yi bekleme zorunluluğu yok.
-
-## Dosya köprüsü: önce yerel ve asenkron
-
-1. Eski PHP, sadece iş için gerekli alanları ve dış sipariş referansını JSON’a yazar. `schema_version` ve kaynağı belirten anahtar bulunur. Aynı dosya sistemi üzerinde geçici dosyadan tamamlanmış dosyaya atomik yeniden adlandırma yapılır; ayrık süreç yarım dosya okumaz. Ana uygulama Netsis şifresini, URL’sini veya token’ını kuyruk dosyasına koymaz.
-2. Cron ile tetiklenen ayrı CLI, bekleyen işi tek kez sahiplenir (aynı dosya sistemi üzerinde isim değişimi ve aktarım defterinde benzersiz anahtar). Girdi şeması, boyut ve iş tipi sınırlanır. Dosyadan çalıştırılacak komut, ERP adresi ya da ham SQL alınmaz.
-3. Ayrı süreç sonuç dosyasına dış referans, durum, hata kodu ve varsa belge numarasını yazar. `accepted` sadece kuyruğa alındı demektir; ERP başarısı değildir. Kullanıcı raporlarında `sent`, `rejected` ve `unknown` ayrılır. İki farklı ortamın kayıtları kaynağı ve ERP bağlantısı ile ayrılır; sahte servis verisi gerçek işlerle paylaşılmaz.
-4. Siparişi kaydetme ve kuyruğa bırakma atomik bir işlem değildir. Kök uygulama işlem içinde outbox oluşturabiliyorsa onu kullan; değiştirmek riskliyse bir sonraki iterasyonda aktarılmamış siparişleri salt-okunur tarayıp sabit referansla eksikleri tamamla. Bu ikinci yol v0.2’de canlı sipariş teslim garantisi değildir.
-5. Belirsiz yazmada otomatik tekrar yok. Yarım kalan iş sırf bekledi diye yeniden gönderilmez; belge, doğrulanmış referansla eşleştirilir ya da operatör incelemesine kalır. Dosya köprüsü sipariş yazma için ancak önce mock üzerinde gösterilir.
-
-Aynı makinede özel dizin ve yazma/okuma izinleri yeterliyse dosya yöntemi en az değişikliktir. Birden fazla sunucu veya anlık cevap gereksinimi gerçekten varsa kimlik doğrulamalı yerel HTTP servisi sonraki seçenek. Eski uygulamadan komut satırı argümanları birleştirerek shell çağrısı, genel web endpoint’i ya da ERP veritabanına doğrudan yazma bu tasarımda yok.
 
 ## İlk teslim ve sınırlar
 
 1. Gerçek Netsis’e bağlanmadan çekirdeği ve bağımsız yüklemeyi kur. Temiz, Laravel kurulu olmayan klasörde `doctor` ve örnek kart okuma; ayrı Laravel uygulamasında aynı fixture ile aynı tipli sonuç. Çekirdeğin kod taraması ve bağımsız Composer kurulumu Laravel bağımlılığı olmadığını göstermeli.
-2. Mevcut sipariş demosunun 7 senaryosunu koru. Dosya köprüsünün minimum örneğinde yarım dosyayı atlama, bozuk şema, çift dosya/iş, belirsiz sonuç ve otomatik yeniden gönderim olmaması doğrulanır.
+2. Mevcut sentetik sipariş demosunun testlerini koru.
 3. Yalnız yetkili test kurulumunda gerçek okuma: servis erişimi, oturum, hedef firma/şube ve ürün/cari kartı ayrı doğrulanır. Var olan salt-okunur MSSQL akışı dokunulmadan bırakılır; ilk karşılaştırma kontrollü ve alan bazında yapılır.
 4. Gerçek sipariş gönderme ancak belge türü, zorunlu alanlar ve dış sipariş referansıyla ERP’de mutabakat kanıtlandıktan sonra ayrı kapsam olarak açılır. Gerçek yazma v0.2’nin şartı değildir.
 

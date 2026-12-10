@@ -27,7 +27,7 @@ docker compose up --build
 | [Go](sdk/go/README.md) | Katalog, stok, fiyat ve beş bayi okuması |
 | [Ruby](sdk/ruby/README.md) · [Rust](sdk/rust/README.md) | Sağlık ve depo stoku |
 
-[Demo kapsamı ve kabul testleri](docs/tr/demo-kabul.md) · [Eski PHP için bağımsız JSON köprüsü](docs/tr/eski-php-dosya-koprusu.md) · [Sentetik sipariş ve mutabakat](sdk/node/examples/order-lab/README.md)
+[Demo kapsamı ve kabul testleri](docs/tr/demo-kabul.md) · [Sentetik sipariş ve mutabakat](sdk/node/examples/order-lab/README.md)
 
 Her SDK kendi `examples/` ve `tests/` klasörüne sahip. Ortak HTTP davranış testleri `sdk/conformance/` altında. PHP ve Laravel ayrı Composer paketleri; örnekler bu repodan kurulur.
 

@@ -27,7 +27,7 @@ Open [http://127.0.0.1:8780](http://127.0.0.1:8780). The demo shows sample wareh
 | [Go](sdk/go/README.md) | Catalog, stock, pricing and five dealer reads |
 | [Ruby](sdk/ruby/README.md) · [Rust](sdk/rust/README.md) | Health and warehouse stock |
 
-[Demo coverage and acceptance tests](docs/en/demo-acceptance.md) · [Standalone JSON bridge for legacy PHP](docs/en/legacy-php-file-bridge.md) · [Synthetic order transfer and reconciliation](sdk/node/examples/order-lab/README.en.md)
+[Demo coverage and acceptance tests](docs/en/demo-acceptance.md) · [Synthetic order transfer and reconciliation](sdk/node/examples/order-lab/README.en.md)
 
 Each SDK has its own `examples/` and `tests/` directories. Shared HTTP behavior tests live under `sdk/conformance/`. PHP and Laravel are separate Composer packages; the examples install from this repository.
 

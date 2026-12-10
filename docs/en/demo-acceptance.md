@@ -16,9 +16,7 @@ live NetOpenX support or identical feature coverage in every runtime.
 
 Dealer reads include orders, orders pending portal approval, account
 movements, future-due open documents, and top products by net invoiced
-quantity. PHP/Laravel also demonstrate order detail. The legacy PHP
-[file bridge](legacy-php-file-bridge.md) sends versioned JSON to a separate
-worker without installing the package in the old application.
+quantity. PHP/Laravel also demonstrate order detail.
 
 ## What is shared?
 
