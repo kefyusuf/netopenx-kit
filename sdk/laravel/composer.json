@@ -2,6 +2,7 @@
   "name": "kefyusuf/netopenx-laravel",
   "description": "Laravel service provider and Artisan integration for NetOpenX Kit",
   "type": "library",
+  "license": "MIT",
   "version": "0.2.0-alpha.1",
   "require": {
     "php": "^8.3",
