@@ -1,4 +1,8 @@
-# Netsis REST Laravel · Sipariş aktarım demosu
+# Tarihsel Laravel v0.1 · Sipariş aktarımı
+
+**Arşiv örneği.** Yeni kurulumlar için [güncel Laravel SDK demosunu](../../README.md#ortak-sentetik-demo) kullan. Bu klasör ayrı bir uygulamadır: burada `netsis:demo` sipariş dosyası, güncel SDK’da işlem adı alır. Komutları birbirinin yerine kullanma.
+
+**Historical example.** For a new setup, start with the [current Laravel SDK guide](../../README.md#english).
 
 Bir müşteri siparişini Laravel’den HTTP ile sahte ERP’ye iletin. Sonra aynı siparişi yeniden gönderin veya ERP kaydı oluşturduğu hâlde yanıt zamanında gelmediğinde ne olduğunu görün.
 

@@ -1,5 +1,7 @@
 # Bayi paneli / Dealer panel
 
+**Tarihsel geliştirme notu / Historical implementation notes.** Eski test yolları geçerli değildir. Güncel kurulum için [demo rehberine](tr/demo-kabul.md) bak.
+
 Üç artımlı dilim: (1) sipariş listesi/detay ve onay filtresi, (2) cari ekstre ve açık vadeli evrak, (3) net ürün sıralaması. Hepsi salt okunur sentetik veriyle çalışır.
 Three increments: order list/detail and approval filter, account statement and open future-due documents, net product ranking.
 
