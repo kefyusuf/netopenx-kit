@@ -1,70 +1,36 @@
-# NetOpenX Kit · PHP, Laravel, Node.js, Go, Ruby and Rust
+# NetOpenX Kit
 
-[Türkçe](README.md)
+[Türkçe](README.md) · [![Synthetic acceptance](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml/badge.svg?branch=main)](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) · [MIT](LICENSE)
 
-**v0.2.0-alpha.1:** Local simulated ERP only. Real authentication, field mapping and production reads/writes are not implemented. This is not an official Logo Yazılım package.
+A multi-language local demo for learning Logo Netsis integration workflows: catalog, warehouse stock, dealer pricing, dealer dashboard and order transfer.
 
-[Node.js / JavaScript / TypeScript quickstart](sdk/node/README.md) · [Node.js dealer dashboard demo](sdk/node/examples/dealer-panel/README.en.md) · [Node.js synthetic order lab](sdk/node/examples/order-lab/README.en.md)
+**v0.2.0-alpha.1 · Synthetic data.** Runs against the local simulator only. Real Netsis authentication, field mapping and live reads or writes are not implemented. This is not an official Logo Yazılım package.
 
-[Plain PHP SDK](sdk/php/README.md) · [Laravel SDK](sdk/laravel/README.md)
-[Ruby stock read example](sdk/ruby/README.md) · [Rust stock read example](sdk/rust/README.md) · [Demo coverage and acceptance](docs/en/demo-acceptance.md)
+## Run the dealer dashboard with Docker
 
-All runtime code, examples, test runners, and local simulators live under `sdk/`. Composer packages live separately in `sdk/php` and `sdk/laravel`; there is no root Composer package.
+Requires Git, Docker Engine 28+ and the Compose plugin. No PHP or Node.js installation is needed on the host.
 
-## Run the dashboard in Docker
-
-From the repository root, run `docker compose up --build`, then open
-`http://127.0.0.1:8780`. The demo exposes only the dashboard on loopback;
-the order-writing lab and optional credit preview are off. The SDKs below
-also run directly without Docker. Each has its own `examples/` and `tests/`
-directories; shared wire-contract checks are in `sdk/conformance/`.
-
-## Standalone PHP
-
-Requires PHP 8.3+ CLI with cURL and Composer 2. Verified on PHP 8.4.28. From the extracted repository root, start the loopback fixture in one terminal:
-
-~~~bash
-php -S 127.0.0.1:8746 -t sdk/php/tests sdk/php/tests/mock-router.php
+~~~sh
+git clone https://github.com/kefyusuf/netopenx-kit.git
+cd netopenx-kit
+docker compose up --build
 ~~~
 
-In another terminal:
+Open [http://127.0.0.1:8780](http://127.0.0.1:8780). The demo shows sample warehouse stock, unit prices for two quantities and a pending dealer order. The panel is read-only; order writes and the optional credit preview are disabled. To stop it, run `docker compose down` from the same directory in another terminal.
 
-~~~bash
-composer install --working-dir=sdk/php/examples/standalone
-php sdk/php/examples/standalone/bin/netopenx doctor
-php sdk/php/examples/standalone/bin/netopenx item:show DEMO-SKU
-php sdk/php/examples/standalone/bin/netopenx account:show DEMO-CARI
-~~~
+## Try an SDK without Docker
 
-The doctor reports reachability, mock version and protected read separately. An item card does not represent available inventory.
+| SDK | Synthetic demo coverage |
+| --- | --- |
+| [Node.js · JavaScript and TypeScript](sdk/node/README.md) | Catalog, stock, pricing, five dealer reads and separate profile/credit and order demos |
+| [Plain PHP](sdk/php/README.md) · [Laravel](sdk/laravel/README.md) | Catalog, stock, pricing, dealer reads, profile/credit preview and order simulation |
+| [Go](sdk/go/README.md) | Catalog, stock, pricing and five dealer reads |
+| [Ruby](sdk/ruby/README.md) · [Rust](sdk/rust/README.md) | Health and warehouse stock |
 
-## Laravel
+[Demo coverage and acceptance tests](docs/en/demo-acceptance.md) · [Standalone JSON bridge for legacy PHP](docs/en/legacy-php-file-bridge.md) · [Synthetic order transfer and reconciliation](sdk/node/examples/order-lab/README.en.md)
 
-~~~bash
-composer install --working-dir=sdk/laravel/test-app
-php sdk/laravel/test-app/artisan netsis:doctor
-php sdk/laravel/test-app/artisan netsis:item:show DEMO-SKU
-php sdk/laravel/test-app/artisan netsis:account:show DEMO-CARI
-~~~
+Each SDK has its own `examples/` and `tests/` directories. Shared HTTP behavior tests live under `sdk/conformance/`. PHP and Laravel are separate Composer packages; the examples install from this repository.
 
-The package provider is auto-discovered. Both examples install the package from the extracted source rather than Packagist.
+## Verification
 
-## Legacy PHP
-
-After installing the standalone example, copy its bin and vendor directories together to a working directory outside the document root. Run it with a separate modern PHP CLI. Do not load its autoloader into the legacy application's process. Rebuild the standalone install from source when upgrading.
-
-After both Composer installs, run `php sdk/php/tests/parity.php` from the repo root. The tests start their own fixture on a temporary port. The [previous order demo](sdk/laravel/examples/order-transfer/README.md) remains an independent example; it simulates duplicate prevention, a lost response and reconciliation. The [legacy PHP JSON bridge](docs/en/legacy-php-file-bridge.md) is available in the local simulation. [The real NetOpenX adapter and test-installation verification](https://github.com/kefyusuf/netopenx-kit/issues/10) are tracked separately.
-
-[Catalog and warehouse availability guide](docs/en/catalog-and-warehouse-stock.md)
-
-[Dealer accounts and pricing guide](docs/en/dealer-and-pricing.md)
-
-[Order risk preview](docs/en/order-risk-preview.md)
-
-[Simulated order admission and reconciliation](docs/en/order-admission.md)
-
-[Standalone JSON bridge for legacy PHP](docs/en/legacy-php-file-bridge.md)
-
-[Dealer panel](docs/en/dealer-panel.md)
-
-[Multi-language integration: M0–M1 gateway contract](docs/en/gateway-contract.md)
+[GitHub Actions](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) runs SDK acceptance and Docker dashboard tests with synthetic data. Real Netsis compatibility is tracked in the [isolated test-company verification issue](https://github.com/kefyusuf/netopenx-kit/issues/10).

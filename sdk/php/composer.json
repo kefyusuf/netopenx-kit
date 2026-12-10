@@ -2,6 +2,7 @@
   "name": "kefyusuf/netopenx-php",
   "description": "Framework-independent PHP client and local integration primitives",
   "type": "library",
+  "license": "MIT",
   "version": "0.2.0-alpha.1",
   "require": {
     "php": "^8.3",
