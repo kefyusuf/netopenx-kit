@@ -51,3 +51,14 @@ değerleridir. Sunucuyu yalnız loopback'e bağlayın. Netsis'e bağlantı yoktu
 
 Kurulumdan sonra `python tests/contract/gateway_e2e.py` HTTP'yi ve dört
 istemciyi aynı örneklerle sınar. Test kendi geçici portunu seçer.
+
+## Go istemcisi
+
+[Go modülü ve örnek CLI](../../sdk/go/README.md) PHP veya Node paketlerinin
+içine eklenmedi. Go 1.25+ ile `sdk/go` klasöründe
+`go run ./cmd/netopenx-gateway stock DEMO-SKU W1` çalıştırın. Aynı yerel
+sunucu ve ortam değişkenleri geçerlidir. Miktar Go tarafında da metindir.
+
+Ortak HTTP sınamasına Go'yu eklemek için proje kökünde
+`python tests/contract/gateway_e2e.py --with-go` çalıştırın. Go modülünün
+altında `go test ./...` istemcinin kendi testlerini çalıştırır.
