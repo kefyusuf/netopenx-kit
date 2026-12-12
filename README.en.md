@@ -1,5 +1,7 @@
 # NetOpenX Kit
 
+[Adoption roadmap](ROADMAP.md)
+
 [Türkçe](README.md) · [![Synthetic acceptance](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml/badge.svg?branch=main)](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) · [MIT](LICENSE)
 
 A local reference project for teams building integrations with Logo Netsis. Try the same dealer portal, stock, pricing, account and order workflows in your language without ERP access or customer data.
