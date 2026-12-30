@@ -1,5 +1,7 @@
 # NetOpenX Kit
 
+[Yol haritası (English)](ROADMAP.md)
+
 [English](README.en.md) · [![Synthetic acceptance](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml/badge.svg?branch=main)](https://github.com/kefyusuf/netopenx-kit/actions/workflows/synthetic-acceptance.yml) · [MIT](LICENSE)
 
 Logo Netsis entegrasyonu geliştiren ekipler için yerel bir referans proje. Bayi portalının stok, fiyat, cari ve sipariş akışlarını kendi dilinde dene; gerçek ERP’ye erişim veya müşteri verisi gerekmez.
