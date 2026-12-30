@@ -20,6 +20,14 @@ docker compose up --build
 
 [localhost:8780](http://127.0.0.1:8780) adresinde aynı ürün için iki adet kademesinin birim fiyatını, bekleyen siparişi ve cari hareketleri görürsün. Panel salt okunurdur; yazma simülatörü ayrı çalışır. Durdurmak için `docker compose down` kullan.
 
+### Demo ve geri bildirim
+
+![Sentetik bayi paneli: iki miktar fiyat kademesi, bekleyen siparis ve cari hareketler](docs/media/dealer-panel-demo.gif)
+
+Yerel sentetik panelin gercek ekran kaydi; canli ERP verisi yoktur. Yukaridaki hizli baslangici dene. Kurulum basariliysa [#44'e kisa bir test notu](https://github.com/kefyusuf/netopenx-kit/issues/44) birak: isletim sistemi, commit (`git rev-parse --short HEAD`), panel veya SDK, sonuc ve yardim alip almadigin. Sorun varsa [sentetik demo kurulum raporu](https://github.com/kefyusuf/netopenx-kit/issues/new?template=synthetic-demo.yml) formunu kullan.
+
+[Temiz kurulum kaniti (English)](docs/en/clean-install-evidence.md) test edilen ortam ve sinirlari gosterir; gercek Netsis dogrulamasi degildir.
+
 ## SDK rehberleri
 
 Panelden ayrı çalışan ortak sentetik servisi repo kökünden başlat:

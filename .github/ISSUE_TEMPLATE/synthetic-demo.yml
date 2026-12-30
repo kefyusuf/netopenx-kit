@@ -1,0 +1,59 @@
+name: Synthetic demo setup problem
+description: Report a reproducible first-run problem with the local synthetic demo.
+title: "[Demo setup]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a successful test, comment on issue #44 instead. Use fictional demo data only.
+        Do not post ERP addresses, customer data, credentials, tokens, private paths or unsanitized logs.
+  - type: input
+    id: revision
+    attributes:
+      label: Tested revision
+      description: Output of git rev-parse --short HEAD
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS/version, Docker Engine/Desktop, Compose, and SDK runtime if applicable
+    validations:
+      required: true
+  - type: dropdown
+    id: path
+    attributes:
+      label: Setup path
+      options:
+        - Docker dealer dashboard
+        - Docker SDK fixtures with a native SDK
+        - Native service and SDK
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: First failing command
+      description: Include only the reproducible command and fictional inputs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Observed result or sanitized error
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Data boundary
+      options:
+        - label: This report contains only synthetic data and no secrets or live ERP details.
+          required: true

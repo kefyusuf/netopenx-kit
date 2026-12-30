@@ -20,6 +20,14 @@ docker compose up --build
 
 Open [localhost:8780](http://127.0.0.1:8780) to see two price tiers for the same product, a pending order, and the dealer ledger. The dashboard is read-only; the write simulator runs separately. Stop with `docker compose down`.
 
+### Preview and feedback
+
+![Synthetic dealer dashboard: two quantity price tiers, pending order and dealer ledger](docs/media/dealer-panel-demo.gif)
+
+Actual screen capture of the local synthetic dashboard; no live ERP data. Try the quickstart above. If setup works, leave a short [tester check-in on #44](https://github.com/kefyusuf/netopenx-kit/issues/44): OS, commit (`git rev-parse --short HEAD`), panel or SDK path, success, and whether you needed help. If blocked, use the [synthetic demo setup report](https://github.com/kefyusuf/netopenx-kit/issues/new?template=synthetic-demo.yml).
+
+[Clean-install evidence](docs/en/clean-install-evidence.md) records tested profiles and limits; it is not real Netsis verification.
+
 ## SDK guides
 
 Start the shared synthetic service separately from the dashboard, from the repository root:
